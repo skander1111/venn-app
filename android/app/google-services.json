@@ -1,0 +1,99 @@
+{
+  "project_info": {
+    "project_number": "959301281492",
+    "firebase_url": "https://venn-59f2e-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "venn-59f2e",
+    "storage_bucket": "venn-59f2e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:959301281492:android:90131637c332abcdd4fd41",
+        "android_client_info": {
+          "package_name": "com.example.dating_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "959301281492-eqfj251fdku71rnr5qab0ifbfmomem7m.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.dating_app",
+            "certificate_hash": "fadfab59f0a6f014dc7632a276588857e054bd8b"
+          }
+        },
+        {
+          "client_id": "959301281492-i98jrl1ud15frc107875t2m35kragoos.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBGzrHNRd65cZb_BDrdSqzsDcbXcl6rLBY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "959301281492-i98jrl1ud15frc107875t2m35kragoos.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "959301281492-n3upi30ihs37msk5c5djgbcp3fq49mpk.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.datingApp"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:959301281492:android:67811c0c9bcbcbd1d4fd41",
+        "android_client_info": {
+          "package_name": "com.venn.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "959301281492-3ue4a0nocdvraob1khta2dvmj0nim4da.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.venn.app",
+            "certificate_hash": "fadfab59f0a6f014dc7632a276588857e054bd8b"
+          }
+        },
+        {
+          "client_id": "959301281492-i98jrl1ud15frc107875t2m35kragoos.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBGzrHNRd65cZb_BDrdSqzsDcbXcl6rLBY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "959301281492-i98jrl1ud15frc107875t2m35kragoos.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "959301281492-n3upi30ihs37msk5c5djgbcp3fq49mpk.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.datingApp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

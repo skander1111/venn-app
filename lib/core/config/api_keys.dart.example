@@ -1,0 +1,10 @@
+// Template for lib/core/config/api_keys.dart (the real file is gitignored).
+// Copy this file to api_keys.dart and fill in your own keys.
+class ApiKeys {
+  static const foursquare = 'YOUR_FOURSQUARE_API_KEY';
+  static const openWeatherMap = 'YOUR_OPENWEATHERMAP_API_KEY';
+
+  // Foursquare Places API version header — pin to a known-good date so the
+  // shape of the response we parse can't change underneath us.
+  static const foursquareApiVersion = '2025-06-17';
+}
