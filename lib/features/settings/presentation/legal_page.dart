@@ -95,7 +95,7 @@ class _PrivacyContent extends StatelessWidget {
           '• To show your profile to nearby users when you are visible\n'
           '• To show you plans and places near you\n'
           '• To deliver messages and notifications\n'
-          '• To calculate your reputation score from ratings\n'
+          '• To show the vibe tags people gave you after meeting\n'
           '• To improve app features using anonymous analytics',
         ),
 
@@ -108,7 +108,7 @@ class _PrivacyContent extends StatelessWidget {
           'Who can see your data',
           '• Your profile, photos, and bio are visible to other Venn users when you are set to visible\n'
           '• Plans you start are visible to people near you; plan chats are visible only to people who joined\n'
-          '• Your reputation score and tags are publicly visible on your profile\n'
+          '• Your vibe tags are visible on your profile (you can hide them)\n'
           '• Your messages are only visible to you and the person you are chatting with\n'
           '• We never sell your data to third parties',
         ),

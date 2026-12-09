@@ -176,7 +176,7 @@ class _PlacePinState extends State<PlacePin>
                           height: 4,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: VennColors.textPrimary
+                            color: VennColors.onAccent
                                 .withOpacity(_pulse.value),
                           ),
                         ),
@@ -184,7 +184,7 @@ class _PlacePinState extends State<PlacePin>
                         const Text(
                           'LIVE',
                           style: TextStyle(
-                            color: VennColors.textPrimary,
+                            color: VennColors.onAccent,
                             fontSize: 7,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.5,

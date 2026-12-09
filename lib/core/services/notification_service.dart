@@ -64,7 +64,7 @@ class NotificationService {
     const AndroidNotificationChannel nearbyChannel = AndroidNotificationChannel(
       'venn_nearby',
       'Nearby Activity',
-      description: 'Notifications about active stories near you',
+      description: 'New plans near you and messages from your plans',
       importance: Importance.high,
       playSound: true,
     );

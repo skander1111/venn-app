@@ -27,7 +27,7 @@ class ChatService {
         myUid: currentUser.displayName ?? currentUser.email ?? 'You',
         otherUserId: otherUserName,
       },
-      'lastMessage': firstMessage.isNotEmpty ? firstMessage : '🎉 You matched!',
+      'lastMessage': firstMessage.isNotEmpty ? firstMessage : '👋 Said hi',
       'lastMessageAt': FieldValue.serverTimestamp(),
       'createdAt': FieldValue.serverTimestamp(),
       'readBy': [myUid],

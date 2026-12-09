@@ -43,9 +43,26 @@ jobs:
           path: ~/.android/debug.keystore
           key: venn-test-debug-keystore
 
-      # api_keys.dart is gitignored; test builds use the template.
-      - name: Use API key template
-        run: cp lib/core/config/api_keys.dart.example lib/core/config/api_keys.dart
+      # api_keys.dart is gitignored. Fill it from the repo's Actions secrets
+      # (FOURSQUARE_API_KEY, OPENWEATHER_API_KEY) when they exist, otherwise
+      # build with the blank template (places and weather then stay empty).
+      - name: API keys
+        env:
+          FOURSQUARE_API_KEY: ${{ secrets.FOURSQUARE_API_KEY }}
+          OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+        run: |
+          f=lib/core/config/api_keys.dart
+          cp lib/core/config/api_keys.dart.example "$f"
+          if [ -n "$FOURSQUARE_API_KEY" ]; then
+            python3 -c "import sys,os;p=sys.argv[1];s=open(p).read().replace('YOUR_FOURSQUARE_API_KEY',os.environ['FOURSQUARE_API_KEY']);open(p,'w').write(s)" "$f"
+            echo "Foursquare key: from secrets"
+          else
+            echo "Foursquare key: not set (places will be empty)"
+          fi
+          if [ -n "$OPENWEATHER_API_KEY" ]; then
+            python3 -c "import sys,os;p=sys.argv[1];s=open(p).read().replace('YOUR_OPENWEATHERMAP_API_KEY',os.environ['OPENWEATHER_API_KEY']);open(p,'w').write(s)" "$f"
+            echo "OpenWeather key: from secrets"
+          fi
 
       - run: flutter pub get
 

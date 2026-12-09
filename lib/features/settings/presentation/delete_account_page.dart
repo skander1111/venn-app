@@ -217,9 +217,9 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                     Text(
                       '• Your profile will be deleted\n'
                       '• You will leave all your plans\n'
-                      '• Your stories will disappear\n'
+                      '• You will leave all your plans\n'
                       '• Your chat history will be lost\n'
-                      '• Your reputation score will be gone\n'
+                      '• Your vibe tags will be gone\n'
                       '• This cannot be undone',
                       style: TextStyle(
                         color: AppTheme.textMuted,

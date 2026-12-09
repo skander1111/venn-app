@@ -119,7 +119,7 @@ class ChatsListPage extends StatelessWidget {
                               ),
                               const SizedBox(height: 8),
                               const Text(
-                                'Match with someone to\nstart a conversation.',
+                                'Meet people through a plan,\nthen message them here.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: AppTheme.textMuted,

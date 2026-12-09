@@ -74,7 +74,7 @@ class IntentInboxPage extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'Matches for you',
+                    'Plans for you',
                     style: GoogleFonts.bricolageGrotesque(
                       fontSize: 28,
                       fontWeight: FontWeight.w600,

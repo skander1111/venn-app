@@ -279,7 +279,7 @@ class _RateUserSheetState extends State<RateUserSheet> {
         const SizedBox(height: 16),
 
         const Text(
-          'HOW TO UNLOCK RATING',
+          'HOW TO UNLOCK VIBE TAGS',
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w700,
@@ -297,20 +297,8 @@ class _RateUserSheetState extends State<RateUserSheet> {
         ),
         const SizedBox(height: 6),
         _UnlockItem(
-          icon: '❤️',
-          text: 'Match + 5 messages',
-          done: e.hasMatch && e.messageCount >= 5,
-        ),
-        const SizedBox(height: 6),
-        _UnlockItem(
-          icon: '📸',
-          text: 'Reply to their story + 5 messages',
-          done: e.hasStoryReply && e.messageCount >= 5,
-        ),
-        const SizedBox(height: 6),
-        _UnlockItem(
-          icon: '👥',
-          text: 'Shared group interaction + 5 messages',
+          icon: '🙌',
+          text: 'Be in the same plan + 5 messages',
           done: e.hasGroupInteraction && e.messageCount >= 5,
         ),
 

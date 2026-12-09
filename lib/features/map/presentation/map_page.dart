@@ -5,20 +5,18 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:latlong2/latlong.dart';
 import '../../../core/services/foursquare_service.dart';
 import '../../../core/services/intent_taxonomy.dart';
 import '../../../core/services/location_service.dart';
 import '../../../core/services/places_service.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/venn_colors.dart';
 import '../../../core/widgets/block_report_sheet.dart';
 import '../../../core/widgets/place_pin.dart';
 import '../../../core/widgets/place_bottom_sheet.dart';
 import '../../../core/widgets/venn_avatar.dart';
-import '../../../core/widgets/venn_logo.dart';
-import '../../../core/widgets/venn_logo_animated.dart';
-import '../../groups/presentation/group_chat_page.dart';
+import '../../plans/presentation/plan_widgets.dart';
 import '../../profile/presentation/public_profile_page.dart';
 import '../../places/presentation/search_place_page.dart';
 import 'ar_view_page.dart';
@@ -43,7 +41,6 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
   bool _showPlaces = true;
   String _selectedCategory = 'All';
   bool _placesLoading = false;
-  bool _showLogoAnimation = true;
 
   final Map<String, int> _groupCounts = {};
   final Map<String, bool> _liveGroups = {};
@@ -73,10 +70,6 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
     _loadLocation();
     _watchGroupCounts();
     _watchIntentions();
-    // Replay logo animation each time map tab is opened
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() => _showLogoAnimation = true);
-    });
   }
 
   @override
@@ -231,12 +224,13 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (_) => Container(
+      builder: (sheetContext) => Container(
         decoration: const BoxDecoration(
-          color: VennColors.textPrimary,
+          color: VennColors.cream,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.fromLTRB(
+            24, 12, 24, MediaQuery.of(sheetContext).padding.bottom + 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -245,7 +239,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey[300],
+                  color: VennColors.borderLight,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -256,120 +250,64 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
               photoUrl: user['photoUrl'].toString(),
               size: 72,
             ),
-            const SizedBox(height: 14),
-            Text(
-              user['name'].toString(),
-              style: GoogleFonts.bricolageGrotesque(
-                fontSize: 28,
-                fontWeight: FontWeight.w600,
-                color: VennColors.surface,
-              ),
-            ),
-            if ((user['reputationScore'] as double) > 0) ...[
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.star_rounded, color: VennColors.sun, size: 18),
-                  const SizedBox(width: 4),
-                  Text(
-                    (user['reputationScore'] as double).toStringAsFixed(1),
-                    style: const TextStyle(
-                      color: VennColors.sun,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ],
             const SizedBox(height: 12),
+            Text(user['name'].toString(), style: VennType.display(size: 26)),
+            const SizedBox(height: 10),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
-                color: const Color(0xFFF0FDF4),
+                color: VennColors.leafTint,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: VennColors.leaf),
               ),
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.location_searching_rounded,
-                      color: VennColors.leaf, size: 13),
-                  SizedBox(width: 6),
+                  const Icon(Icons.location_searching_rounded,
+                      color: VennColors.leaf, size: 14),
+                  const SizedBox(width: 6),
                   Text(
-                    'Approximate area only',
-                    style: TextStyle(
-                      color: VennColors.leaf,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    'Nearby · approximate area only',
+                    style: VennType.body(
+                        size: 12,
+                        weight: FontWeight.w600,
+                        color: VennColors.leaf),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 20),
-            GestureDetector(
-              onTap: () {
-                Navigator.of(context).pop();
-                Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => PublicProfilePage(
-                    uid: user['uid'].toString(),
-                    name: user['name'].toString(),
-                  ),
-                ));
-              },
-              child: Container(
-                width: double.infinity,
-                height: 50,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [VennColors.sun, VennColors.sun],
-                  ),
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: [
-                    BoxShadow(
-                      color: VennColors.sun.withOpacity(0.4),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.of(sheetContext).pop();
+                  Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => PublicProfilePage(
+                      uid: user['uid'].toString(),
+                      name: user['name'].toString(),
                     ),
-                  ],
-                ),
-                child: const Center(
-                  child: Text(
-                    'View Profile',
-                    style: TextStyle(
-                      color: VennColors.sunTint,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                    ),
-                  ),
-                ),
+                  ));
+                },
+                child: const Text('View profile'),
               ),
             ),
-            const SizedBox(height: 10),
-            GestureDetector(
-              onTap: () {
-                Navigator.of(context).pop();
-                BlockReportSheet.show(
-                  context,
-                  targetUid: user['uid'].toString(),
-                  targetName: user['name'].toString(),
-                );
-              },
-              child: Container(
-                width: double.infinity,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: Colors.grey[100],
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Center(
-                  child: Text(
-                    'Block or Report',
-                    style: TextStyle(color: Colors.grey, fontSize: 14),
-                  ),
-                ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              height: 46,
+              child: TextButton(
+                onPressed: () {
+                  Navigator.of(sheetContext).pop();
+                  BlockReportSheet.show(
+                    context,
+                    targetUid: user['uid'].toString(),
+                    targetName: user['name'].toString(),
+                  );
+                },
+                style: TextButton.styleFrom(
+                    foregroundColor: VennColors.textMuted),
+                child: const Text('Block or report'),
               ),
             ),
           ],
@@ -381,11 +319,11 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final filtered = _filteredPlaces;
-    final totalStories = filtered.where((p) => p.storyCount > 0).length;
     final activePlaces = _activePlaces;
+    final openPlans = _intentions.length;
 
     return Scaffold(
-      backgroundColor: VennColors.textPrimary,
+      backgroundColor: VennColors.cream,
       body: Stack(
         children: [
           // ── Map ──────────────────────────────────────────────────────
@@ -398,15 +336,14 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
               maxZoom: 18,
             ),
             children: [
-              // Snapchat-style light colorful map tiles
+              // OpenStreetMap tiles: free, no API key.
               TileLayer(
-                urlTemplate:
-                    'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-                subdomains: const ['a', 'b', 'c', 'd'],
+                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: 'com.venn.app',
+                maxZoom: 19,
               ),
 
-              // ── Heatmap glow blobs for active places (Snap Map style) ──
+              // ── Soft glow around places with activity ──
               if (_showPlaces && activePlaces.isNotEmpty)
                 AnimatedBuilder(
                   animation: _pulseAnim,
@@ -454,7 +391,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                       ),
                     ),
 
-                  // ── Nearby user markers (Snap Map Bitmoji style) ─────
+                  // ── People nearby who are open to meet ───────────────
                   if (_showPeople)
                     ..._nearbyUsers.map((user) {
                       final lat = user['lat'] as double;
@@ -520,7 +457,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                       );
                     }),
 
-                  // ── Intention pins ─────────────────────────────────────
+                  // ── Plan pins ──────────────────────────────────────────
                   ..._intentions.map((p) {
                     final dim = _highlightedCategoryId != null &&
                         _highlightedCategoryId != p.categoryId;
@@ -533,14 +470,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                       child: GestureDetector(
                         onTap: () {
                           HapticFeedback.lightImpact();
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => GroupChatPage(
-                                groupId: p.groupId,
-                                groupName: p.name,
-                              ),
-                            ),
-                          );
+                          PlanSheet.show(context, p.groupId);
                         },
                         child: AnimatedBuilder(
                           animation: _pulseAnim,
@@ -556,335 +486,245 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                   }),
                 ],
               ),
+
+              const SimpleAttributionWidget(
+                source: Text('OpenStreetMap contributors'),
+                alignment: Alignment.bottomLeft,
+              ),
             ],
           ),
 
-          // ── Top header bar (Snap Map style) ──────────────────────────
+          // ── Top overlay: title, filters, layer toggles ───────────────
           Positioned(
             top: 0,
             left: 0,
             right: 0,
             child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                child: Row(
-                  children: [
-                    // Title pill
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: VennColors.textPrimary,
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.12),
-                            blurRadius: 12,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 400),
-                            transitionBuilder: (child, animation) =>
-                                FadeTransition(opacity: animation, child: child),
-                            child: _showLogoAnimation
-                                ? VennLogoAnimated(
-                                    key: const ValueKey('animated'),
-                                    height: 36,
-                                    showText: true,
-                                    onComplete: () {
-                                      if (mounted) {
-                                        setState(() => _showLogoAnimation = false);
-                                      }
-                                    },
-                                  )
-                                : const VennLogo(
-                                    key: ValueKey('static'),
-                                    height: 36,
-                                    showText: true,
+              bottom: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.fromLTRB(16, 9, 16, 9),
+                          decoration: _floatingDecoration(radius: 20),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text('Live map',
+                                  style: VennType.display(size: 18)),
+                              const SizedBox(width: 10),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: VennColors.orangeTint,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  '$openPlans ${openPlans == 1 ? 'plan' : 'plans'} on',
+                                  style: VennType.body(
+                                    size: 11.5,
+                                    weight: FontWeight.w700,
+                                    color: VennColors.orangeDeep,
                                   ),
-                          ),
-                          if (_nearbyUsers.isNotEmpty) ...[
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: VennColors.sun,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                '${_nearbyUsers.length} nearby',
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: VennColors.sunTint,
                                 ),
                               ),
+                            ],
+                          ),
+                        ),
+                        const Spacer(),
+                        if (_placesLoading)
+                          Container(
+                            width: 40,
+                            height: 40,
+                            margin: const EdgeInsets.only(right: 8),
+                            decoration:
+                                _floatingDecoration(shape: BoxShape.circle),
+                            child: const Padding(
+                              padding: EdgeInsets.all(11),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: VennColors.orange,
+                              ),
                             ),
-                          ],
-                        ],
-                      ),
+                          ),
+                        // Add a place
+                        GestureDetector(
+                          onTap: () async {
+                            final result =
+                                await Navigator.of(context).push<String>(
+                              MaterialPageRoute(
+                                builder: (_) => const SearchPlacePage(),
+                              ),
+                            );
+                            if (result != null) _loadLocation();
+                          },
+                          child: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: _floatingDecoration(
+                              shape: BoxShape.circle,
+                              color: VennColors.sun,
+                            ),
+                            child: const Icon(
+                              Icons.add_location_alt_rounded,
+                              color: VennColors.ink,
+                              size: 22,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
+                  ),
+                  const SizedBox(height: 10),
 
-                    const Spacer(),
-
-                    // Loading indicator
-                    if (_placesLoading)
-                      Container(
-                        width: 36,
-                        height: 36,
-                        margin: const EdgeInsets.only(right: 8),
-                        decoration: BoxDecoration(
-                          color: VennColors.textPrimary,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 8,
-                            ),
-                          ],
-                        ),
-                        child: const Padding(
-                          padding: EdgeInsets.all(9),
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: VennColors.sky,
-                          ),
-                        ),
-                      ),
-
-                    // Add place button (Snap Map yellow style)
-                    GestureDetector(
-                      onTap: () async {
-                        final result =
-                            await Navigator.of(context).push<String>(
-                          MaterialPageRoute(
-                            builder: (_) => const SearchPlacePage(),
-                          ),
+                  // Plan categories: highlight matching plan pins
+                  SizedBox(
+                    height: 36,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      itemCount: kIntentCategories.length + 1,
+                      separatorBuilder: (_, __) => const SizedBox(width: 6),
+                      itemBuilder: (context, i) {
+                        if (i == 0) {
+                          return _MapChip(
+                            emoji: '✨',
+                            label: 'All plans',
+                            selected: _highlightedCategoryId == null,
+                            onTap: () => setState(
+                                () => _highlightedCategoryId = null),
+                          );
+                        }
+                        final cat = kIntentCategories[i - 1];
+                        final selected = _highlightedCategoryId == cat.id;
+                        return _MapChip(
+                          emoji: cat.emoji,
+                          label: cat.label,
+                          selected: selected,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setState(() {
+                              _highlightedCategoryId =
+                                  selected ? null : cat.id;
+                            });
+                          },
                         );
-                        if (result != null) _loadLocation();
                       },
-                      child: Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: VennColors.sun,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: VennColors.sun.withOpacity(0.5),
-                              blurRadius: 10,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.add_location_alt_rounded,
-                          color: VennColors.sunTint,
-                          size: 22,
-                        ),
+                    ),
+                  ),
+
+                  // Place types (only when places are shown)
+                  if (_showPlaces) ...[
+                    const SizedBox(height: 6),
+                    SizedBox(
+                      height: 32,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        itemCount: kMapCategories.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 6),
+                        itemBuilder: (context, i) {
+                          final cat = kMapCategories[i];
+                          final emoji = cat == 'All'
+                              ? '📍'
+                              : kCategoryEmoji[cat] ?? '📍';
+                          return _MapChip(
+                            emoji: emoji,
+                            label: cat == 'All'
+                                ? 'All places'
+                                : cat[0].toUpperCase() + cat.substring(1),
+                            selected: _selectedCategory == cat,
+                            small: true,
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              setState(() => _selectedCategory = cat);
+                            },
+                          );
+                        },
                       ),
                     ),
                   ],
-                ),
-              ),
-            ),
-          ),
 
-          // ── Category filter strip ─────────────────────────────────────
-          Positioned(
-            top: 86,
-            left: 0,
-            right: 0,
-            child: SizedBox(
-              height: 38,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: kMapCategories.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
-                itemBuilder: (context, i) {
-                  final cat = kMapCategories[i];
-                  final selected = _selectedCategory == cat;
-                  final emoji =
-                      cat == 'All' ? '🗺️' : kCategoryEmoji[cat] ?? '📍';
-                  return GestureDetector(
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      setState(() => _selectedCategory = cat);
-                    },
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 150),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 7),
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? VennColors.surface
-                            : VennColors.textPrimary,
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(
-                                selected ? 0.2 : 0.08),
-                            blurRadius: selected ? 8 : 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                  const SizedBox(height: 10),
+
+                  // Layer toggles, under the filters (never on top of them)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 16),
+                      child: Column(
                         children: [
-                          Text(emoji,
-                              style: const TextStyle(fontSize: 13)),
-                          const SizedBox(width: 5),
-                          Text(
-                            cat == 'All'
-                                ? 'All'
-                                : cat[0].toUpperCase() + cat.substring(1),
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: selected
-                                  ? VennColors.textPrimary
-                                  : VennColors.textMuted,
-                              fontWeight: selected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                            ),
+                          _SnapToggle(
+                            icon: '👤',
+                            label: 'People',
+                            active: _showPeople,
+                            count: _nearbyUsers.length,
+                            onTap: () =>
+                                setState(() => _showPeople = !_showPeople),
+                          ),
+                          const SizedBox(height: 8),
+                          _SnapToggle(
+                            icon: '📍',
+                            label: 'Places',
+                            active: _showPlaces,
+                            count: filtered.length,
+                            onTap: () =>
+                                setState(() => _showPlaces = !_showPlaces),
                           ),
                         ],
                       ),
                     ),
-                  );
-                },
+                  ),
+                ],
               ),
             ),
           ),
 
-          // ── Intent-category pulse strip ──────────────────────────────
-          // Tap a category to make matching intent pins glow gold and dim
-          // the rest. Tap again or tap "All" to clear.
+          // ── Bottom stats ─────────────────────────────────────────────
           Positioned(
-            top: 130,
-            left: 0,
-            right: 0,
-            child: SizedBox(
-              height: 32,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: kIntentCategories.length + 1,
-                separatorBuilder: (_, __) => const SizedBox(width: 6),
-                itemBuilder: (context, i) {
-                  if (i == 0) {
-                    final selected = _highlightedCategoryId == null;
-                    return _IntentChipMini(
-                      emoji: '✨',
-                      label: 'All',
-                      selected: selected,
-                      onTap: () => setState(
-                          () => _highlightedCategoryId = null),
-                    );
-                  }
-                  final cat = kIntentCategories[i - 1];
-                  final selected = _highlightedCategoryId == cat.id;
-                  return _IntentChipMini(
-                    emoji: cat.emoji,
-                    label: cat.label,
-                    selected: selected,
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      setState(() {
-                        _highlightedCategoryId = selected ? null : cat.id;
-                      });
-                    },
-                  );
-                },
-              ),
-            ),
-          ),
-
-          // ── Layer toggles (right side) ────────────────────────────────
-          Positioned(
-            top: 138,
-            right: 16,
-            child: Column(
-              children: [
-                _SnapToggle(
-                  icon: '👤',
-                  label: 'People',
-                  active: _showPeople,
-                  count: _nearbyUsers.length,
-                  onTap: () => setState(() => _showPeople = !_showPeople),
-                ),
-                const SizedBox(height: 8),
-                _SnapToggle(
-                  icon: '📍',
-                  label: 'Places',
-                  active: _showPlaces,
-                  count: filtered.length,
-                  onTap: () => setState(() => _showPlaces = !_showPlaces),
-                ),
-              ],
-            ),
-          ),
-
-          // ── Bottom stats pill (Snap Map style) ───────────────────────
-          Positioned(
-            bottom: 32,
+            bottom: 24,
             left: 16,
-            right: 16,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            right: 76,
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
               children: [
+                _StatPill(
+                  icon: '🙌',
+                  value: '$openPlans',
+                  label: openPlans == 1 ? 'plan' : 'plans',
+                  highlight: openPlans > 0,
+                ),
                 _StatPill(
                   icon: '👥',
                   value: '${_nearbyUsers.length}',
                   label: 'nearby',
                 ),
-                const SizedBox(width: 8),
                 _StatPill(
                   icon: '📍',
                   value: '${filtered.length}',
                   label: 'places',
                 ),
-                if (totalStories > 0) ...[
-                  const SizedBox(width: 8),
-                  _StatPill(
-                    icon: '🔥',
-                    value: '$totalStories',
-                    label: 'live',
-                    highlight: true,
-                  ),
-                ],
               ],
             ),
           ),
 
-          // ── Locate me button ──────────────────────────────────────────
+          // ── Locate me ─────────────────────────────────────────────────
           Positioned(
-            bottom: 88,
+            bottom: 24,
             right: 16,
             child: GestureDetector(
               onTap: _loadLocation,
               child: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: VennColors.textPrimary,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.15),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
+                width: 48,
+                height: 48,
+                decoration: _floatingDecoration(shape: BoxShape.circle),
                 child: const Icon(
                   Icons.my_location_rounded,
                   color: VennColors.sky,
@@ -894,9 +734,9 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
             ),
           ),
 
-          // ── AR "Look around" button ───────────────────────────────────
+          // ── Look around (AR) ──────────────────────────────────────────
           Positioned(
-            bottom: 142,
+            bottom: 84,
             right: 16,
             child: GestureDetector(
               onTap: () {
@@ -908,26 +748,15 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                 );
               },
               child: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [VennColors.greenDeep, VennColors.green],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                width: 48,
+                height: 48,
+                decoration: _floatingDecoration(
                   shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: VennColors.green.withOpacity(0.45),
-                      blurRadius: 14,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  color: VennColors.orange,
                 ),
                 child: const Icon(
                   Icons.view_in_ar_rounded,
-                  color: VennColors.textPrimary,
+                  color: VennColors.onAccent,
                   size: 22,
                 ),
               ),
@@ -937,9 +766,30 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
       ),
     );
   }
+
+  /// White floating card style used by everything that sits on the map.
+  BoxDecoration _floatingDecoration({
+    Color color = VennColors.surface,
+    double radius = 16,
+    BoxShape shape = BoxShape.rectangle,
+  }) {
+    return BoxDecoration(
+      color: color,
+      shape: shape,
+      borderRadius:
+          shape == BoxShape.circle ? null : BorderRadius.circular(radius),
+      boxShadow: [
+        BoxShadow(
+          color: VennColors.ink.withOpacity(0.12),
+          blurRadius: 12,
+          offset: const Offset(0, 3),
+        ),
+      ],
+    );
+  }
 }
 
-// ── Snap Map style user marker (speech bubble with avatar) ───────────────────
+// ── Person on the map (avatar bubble) ────────────────────────────────────────
 
 class _SnapStyleUserMarker extends StatelessWidget {
   final String name;
@@ -957,11 +807,11 @@ class _SnapStyleUserMarker extends StatelessWidget {
           height: 52,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: VennColors.textPrimary,
-            border: Border.all(color: VennColors.sun, width: 3),
+            color: VennColors.surface,
+            border: Border.all(color: VennColors.orange, width: 3),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.2),
+                color: VennColors.ink.withOpacity(0.2),
                 blurRadius: 8,
                 offset: const Offset(0, 3),
               ),
@@ -971,10 +821,9 @@ class _SnapStyleUserMarker extends StatelessWidget {
             child: VennAvatar(name: name, photoUrl: photoUrl, size: 52),
           ),
         ),
-        // Snap-style pointer triangle
         CustomPaint(
           size: const Size(12, 7),
-          painter: _TrianglePainter(color: VennColors.sun),
+          painter: _TrianglePainter(color: VennColors.orange),
         ),
       ],
     );
@@ -1000,7 +849,7 @@ class _TrianglePainter extends CustomPainter {
   bool shouldRepaint(_TrianglePainter old) => old.color != color;
 }
 
-// ── Snap-style toggle button ──────────────────────────────────────────────────
+// ── Layer toggle (People / Places) ───────────────────────────────────────────
 
 class _SnapToggle extends StatelessWidget {
   final String icon;
@@ -1021,14 +870,20 @@ class _SnapToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        width: 64,
+        padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
-          color: active ? VennColors.surface : VennColors.textPrimary,
-          borderRadius: BorderRadius.circular(14),
+          color: active ? VennColors.surface : VennColors.surfaceUp,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: active ? VennColors.orange : VennColors.border,
+            width: active ? 1.5 : 1,
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: VennColors.ink.withOpacity(0.1),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -1037,29 +892,28 @@ class _SnapToggle extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(icon, style: const TextStyle(fontSize: 16)),
+            Opacity(
+              opacity: active ? 1 : 0.45,
+              child: Text(icon, style: const TextStyle(fontSize: 16)),
+            ),
             const SizedBox(height: 2),
             Text(
               label,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                color: active ? VennColors.textPrimary : VennColors.textMuted,
+              style: VennType.body(
+                size: 10.5,
+                weight: FontWeight.w700,
+                color: active ? VennColors.ink : VennColors.textMuted,
               ),
             ),
-            if (count > 0) ...[
-              const SizedBox(height: 1),
+            if (count > 0)
               Text(
                 '$count',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: active
-                      ? VennColors.sun
-                      : VennColors.sky,
+                style: VennType.body(
+                  size: 10.5,
+                  weight: FontWeight.w800,
+                  color: active ? VennColors.orange : VennColors.textDim,
                 ),
               ),
-            ],
           ],
         ),
       ),
@@ -1085,15 +939,15 @@ class _StatPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
       decoration: BoxDecoration(
-        color: highlight ? VennColors.surface : VennColors.textPrimary,
+        color: highlight ? VennColors.orange : VennColors.surface,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: VennColors.ink.withOpacity(0.12),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -1101,13 +955,13 @@ class _StatPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(icon, style: const TextStyle(fontSize: 13)),
-          const SizedBox(width: 5),
+          const SizedBox(width: 6),
           Text(
             '$value $label',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: highlight ? VennColors.textPrimary : VennColors.surface,
+            style: VennType.body(
+              size: 13,
+              weight: FontWeight.w700,
+              color: highlight ? VennColors.onAccent : VennColors.ink,
             ),
           ),
         ],
@@ -1116,19 +970,21 @@ class _StatPill extends StatelessWidget {
   }
 }
 
-// ── Intent category mini-chip ───────────────────────────────────────────────
+// ── Filter chip on the map ────────────────────────────────────────────────────
 
-class _IntentChipMini extends StatelessWidget {
+class _MapChip extends StatelessWidget {
   final String emoji;
   final String label;
   final bool selected;
+  final bool small;
   final VoidCallback onTap;
 
-  const _IntentChipMini({
+  const _MapChip({
     required this.emoji,
     required this.label,
     required this.selected,
     required this.onTap,
+    this.small = false,
   });
 
   @override
@@ -1137,32 +993,35 @@ class _IntentChipMini extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: EdgeInsets.symmetric(horizontal: small ? 11 : 13),
+        alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? VennColors.gold : VennColors.textPrimary,
-          borderRadius: BorderRadius.circular(16),
+          color: selected
+              ? (small ? VennColors.ink : VennColors.orange)
+              : VennColors.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: selected
+                ? (small ? VennColors.ink : VennColors.orange)
+                : VennColors.border,
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(selected ? 0.18 : 0.06),
-              blurRadius: selected ? 8 : 3,
+              color: VennColors.ink.withOpacity(selected ? 0.16 : 0.07),
+              blurRadius: selected ? 8 : 4,
               offset: const Offset(0, 2),
             ),
           ],
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(emoji, style: const TextStyle(fontSize: 11)),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                color: selected ? VennColors.textPrimary : VennColors.textMuted,
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-              ),
-            ),
-          ],
+        child: Text(
+          '$emoji  $label',
+          style: VennType.body(
+            size: small ? 12 : 13,
+            weight: selected ? FontWeight.w700 : FontWeight.w600,
+            color: selected
+                ? (small ? VennColors.cream : VennColors.onAccent)
+                : VennColors.ink,
+          ),
         ),
       ),
     );
@@ -1283,8 +1142,8 @@ class _IntentionMarker extends StatelessWidget {
                 ),
                 child: Text(
                   '${pin.memberCount}',
-                  style: const TextStyle(
-                    color: VennColors.textPrimary,
+                  style: TextStyle(
+                    color: highlighted ? VennColors.ink : VennColors.onAccent,
                     fontSize: 9,
                     fontWeight: FontWeight.w800,
                     height: 1.1,

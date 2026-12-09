@@ -42,7 +42,7 @@ class PlaceMoodCard extends StatelessWidget {
                 ),
                 SizedBox(height: 2),
                 Text(
-                  'Be the first to post a story here',
+                  'Be the first to start a plan here',
                   style: TextStyle(
                     color: AppTheme.textMuted,
                     fontSize: 12,

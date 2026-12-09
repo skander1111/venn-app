@@ -59,7 +59,7 @@ class RatingEligibility {
             '${hasMatch || hasStoryReply || hasGroupInteraction ? 5 : 10} messages to rate';
       case RatingEligibilityReason.noRealInteraction:
         return 'You need a real interaction first — '
-            'chat, match, or group';
+            'chat with them or join the same plan';
     }
   }
 
