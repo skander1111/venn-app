@@ -2,7 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../core/models/user_intent.dart';
 import '../../../core/services/filter_service.dart';
 import '../../../core/services/profile_service.dart';
 import '../../../core/theme/app_theme.dart';

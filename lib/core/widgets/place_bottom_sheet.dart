@@ -651,36 +651,6 @@ class _Divider extends StatelessWidget {
   }
 }
 
-class _MiniTag extends StatelessWidget {
-  final String text;
-  final Color color;
-
-  const _MiniTag({
-    required this.text,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.3)),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 10,
-          color: color,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
 // ── Intentions in this area ──────────────────────────────────────────────────
 
 /// Streams active intent-based groups and renders the ones whose lat/lng is

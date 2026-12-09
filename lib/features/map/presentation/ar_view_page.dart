@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'package:camera/camera.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +7,6 @@ import 'package:flutter_compass/flutter_compass.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/services/intent_taxonomy.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/venn_colors.dart';
 import '../../groups/presentation/group_chat_page.dart';
 

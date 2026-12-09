@@ -10,7 +10,6 @@ import '../../../core/services/chat_service.dart';
 import '../../../core/services/rating_service.dart';
 import '../../../core/services/subscription_service.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/block_report_sheet.dart';
 import '../../../core/widgets/rate_user_sheet.dart';
 import '../../profile/presentation/public_profile_page.dart';
 class ChatPage extends StatefulWidget {

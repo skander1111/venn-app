@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/venn_colors.dart';
 import 'dart:math' as math;
-import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../auth/presentation/auth_gate.dart';
 import '../../onboarding/presentation/onboarding_page.dart';

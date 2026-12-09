@@ -3,7 +3,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/venn_colors.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../core/services/chat_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/venn_avatar.dart';

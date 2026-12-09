@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/services/rating_service.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/intent_badge.dart';
 import '../../../core/widgets/intent_badge_row.dart';
 import '../../../core/widgets/reputation_badge.dart';
 import '../../../core/widgets/reputation_context_card.dart';

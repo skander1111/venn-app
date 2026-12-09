@@ -11,7 +11,6 @@ import '../../../core/services/foursquare_service.dart';
 import '../../../core/services/intent_taxonomy.dart';
 import '../../../core/services/location_service.dart';
 import '../../../core/services/places_service.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/venn_colors.dart';
 import '../../../core/widgets/block_report_sheet.dart';
 import '../../../core/widgets/place_pin.dart';
