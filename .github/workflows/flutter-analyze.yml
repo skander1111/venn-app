@@ -1,0 +1,28 @@
+name: Flutter analyze
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # api_keys.dart is gitignored (it holds real keys); analyze against
+      # the template so the code still compiles.
+      - name: Use API key template
+        run: cp lib/core/config/api_keys.dart.example lib/core/config/api_keys.dart
+
+      - run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
