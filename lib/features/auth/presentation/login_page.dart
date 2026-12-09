@@ -167,10 +167,10 @@ class _LoginPageState extends State<LoginPage>
             children: [
               Text(
                 'Reset password',
-                style: GoogleFonts.cormorantGaramond(
+                style: GoogleFonts.bricolageGrotesque(
                   fontSize: 26,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: VennColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -184,7 +184,7 @@ class _LoginPageState extends State<LoginPage>
                 controller: controller,
                 keyboardType: TextInputType.emailAddress,
                 autofocus: true,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(color: VennColors.textPrimary),
                 decoration: const InputDecoration(
                   hintText: 'Email address',
                   prefixIcon: Icon(Icons.mail_outline_rounded,
@@ -242,7 +242,7 @@ class _LoginPageState extends State<LoginPage>
                     child: Text(
                       'Send reset link',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: VennColors.textPrimary,
                         fontWeight: FontWeight.w600,
                         fontSize: 15,
                       ),
@@ -283,13 +283,15 @@ class _LoginPageState extends State<LoginPage>
                       // Animated Venn logo
                       const VennLogoAnimated(height: 68),
                       const SizedBox(height: 10),
-                      const Text(
-                        'Real people.\nReal moments. Right here.',
-                        style: TextStyle(
-                          fontSize: 17,
-                          color: VennColors.textDim,
-                          height: 1.5,
-                        ),
+                      Text(
+                        'Less scrolling.\nMore living.',
+                        style: VennType.display(size: 34, height: 1.05),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Small plans with real people near you.',
+                        style: VennType.body(
+                            size: 16, color: VennColors.textSecondary),
                       ),
 
                       const SizedBox(height: 52),
@@ -302,7 +304,7 @@ class _LoginPageState extends State<LoginPage>
                         autocorrect: false,
                         enableSuggestions: false,
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: VennColors.textPrimary,
                           fontSize: 15,
                         ),
                         decoration: const InputDecoration(
@@ -324,7 +326,7 @@ class _LoginPageState extends State<LoginPage>
                         textInputAction: TextInputAction.go,
                         onSubmitted: (_) => _login(),
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: VennColors.textPrimary,
                           fontSize: 15,
                         ),
                         decoration: InputDecoration(
@@ -341,7 +343,7 @@ class _LoginPageState extends State<LoginPage>
                               _obscure
                                   ? Icons.visibility_off_outlined
                                   : Icons.visibility_outlined,
-                              color: const Color(0xFF7A7A9D),
+                              color: VennColors.textMuted,
                               size: 20,
                             ),
                           ),
@@ -421,7 +423,7 @@ class _LoginPageState extends State<LoginPage>
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 12,
-                            color: Colors.white.withOpacity(0.2),
+                            color: VennColors.ink.withOpacity(0.2),
                             height: 1.5,
                           ),
                         ),

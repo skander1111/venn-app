@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/venn_colors.dart';
 import '../theme/app_theme.dart';
 
 class ReputationContextCard extends StatelessWidget {
@@ -45,7 +46,7 @@ class ReputationContextCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF1E3A50)),
+        border: Border.all(color: VennColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,7 +142,7 @@ class _ContextRow extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: VennColors.textPrimary,
                 ),
               ),
               if (item.topTag != null)
@@ -170,7 +171,7 @@ class _ContextRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(3),
                 child: LinearProgressIndicator(
                   value: item.score / 5.0,
-                  backgroundColor: const Color(0xFF1E3A50),
+                  backgroundColor: VennColors.border,
                   valueColor: AlwaysStoppedAnimation(item.color),
                   minHeight: 4,
                 ),

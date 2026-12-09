@@ -1,63 +1,99 @@
 import 'package:flutter/material.dart';
 
-/// "Forest at dusk" — warm dark palette.
+/// "Warm daylight" — Venn's palette.
 ///
-/// Identity: still green-led, but **sage / moss / eucalyptus** instead of
-/// neon. Backgrounds are warm charcoal-greens (no cold blue-black). Accent
-/// is a warm aged-gold instead of toxic lime. Reads as calm + human + grown-up
-/// across the diverse intent categories (study, garden, gym, food, music…).
+/// Venn is the app that gets you off your phone, so it should feel like a
+/// sunny Saturday afternoon outside: warm cream paper, ink-black type, one
+/// loud sunset-orange accent and a sky-blue second colour.
+///
+/// The old names (`green`, `teal`, `lime`, `gold` …) are kept so existing
+/// widgets keep compiling: `green` is now the primary accent (sunset orange),
+/// `teal` / `blue` is sky blue and `gold` / `lime` is sun yellow.
 class VennColors {
-  // ── Backgrounds (warm charcoal, never blue-black) ────────────────────
-  static const background    = Color(0xFF0F1310);
-  static const backgroundMid = Color(0xFF131814);
-  static const surface       = Color(0xFF1A201B);
-  static const surfaceUp     = Color(0xFF232A24);
-  static const surfaceHigh   = Color(0xFF2D362F);
+  // ── Core brand ───────────────────────────────────────────────────────
+  static const cream         = Color(0xFFFFF8EE);
+  static const ink           = Color(0xFF141414);
+  static const orange        = Color(0xFFFF5A36); // sunset orange
+  static const orangeDeep    = Color(0xFFE8431F);
+  static const orangeSoft    = Color(0xFFFF8A6B);
+  static const orangeTint    = Color(0xFFFFE6DD);
+  static const sky           = Color(0xFF3D7BFF); // sky blue
+  static const skyTint       = Color(0xFFE4EDFF);
+  static const sun           = Color(0xFFFFC233); // sun yellow
+  static const sunTint       = Color(0xFFFFF2CC);
+  static const leaf          = Color(0xFF22A563); // success / "going"
+  static const leafTint      = Color(0xFFDDF5E8);
 
-  // ── Borders (warm green-tinted) ──────────────────────────────────────
-  static const border        = Color(0xFF2C342E);
-  static const borderLight   = Color(0xFF3A453C);
+  /// Text / icons placed on a solid accent (orange, sky) background.
+  static const onAccent      = Color(0xFFFFFFFF);
 
-  // ── Primary — Sage (was electric neon) ───────────────────────────────
-  static const green         = Color(0xFF7FB37C); // sage
-  static const greenBright   = Color(0xFFA4D49E); // soft moss
-  static const greenDeep     = Color(0xFF4A7C4D); // forest
-  static const greenDark     = Color(0xFF1F3220);
-  static const greenGlow     = Color(0x257FB37C);
-  static const greenGlowSoft = Color(0x127FB37C);
+  // ── Backgrounds ──────────────────────────────────────────────────────
+  static const background    = cream;
+  static const backgroundMid = Color(0xFFFFF3E3);
+  static const surface       = Color(0xFFFFFFFF);
+  static const surfaceUp     = Color(0xFFFBF0E1);
+  static const surfaceHigh   = Color(0xFFF3E3CD);
 
-  // ── Secondary — muted Teal ───────────────────────────────────────────
-  static const teal          = Color(0xFF5C9C99);
-  static const tealGlow      = Color(0x205C9C99);
+  // ── Borders ──────────────────────────────────────────────────────────
+  static const border        = Color(0xFFEBDDCA);
+  static const borderLight   = Color(0xFFDCC8AC);
 
-  // ── Accent — warm aged Gold (replaces toxic lime) ────────────────────
-  static const lime          = Color(0xFFC8A165); // warm gold-tan
-  static const limeGlow      = Color(0x20C8A165);
+  // ── Primary (name kept for compatibility) = sunset orange ────────────
+  static const green         = orange;
+  static const greenBright   = orangeSoft;
+  static const greenDeep     = orangeDeep;
+  static const greenDark     = orangeTint;
+  static const greenGlow     = Color(0x26FF5A36);
+  static const greenGlowSoft = Color(0x14FF5A36);
 
-  // ── Gold — reputation (slightly warmer) ──────────────────────────────
-  static const gold          = Color(0xFFD4A661);
-  static const goldSoft      = Color(0xFFE1B97D);
-  static const goldGlow      = Color(0x20D4A661);
+  // ── Secondary = sky blue ─────────────────────────────────────────────
+  static const teal          = sky;
+  static const tealGlow      = Color(0x203D7BFF);
 
-  // ── Danger — terracotta instead of fire-engine red ───────────────────
-  static const danger        = Color(0xFFD96552);
-  static const dangerSoft    = Color(0xFFE08775);
+  // ── Accent = sun yellow ──────────────────────────────────────────────
+  static const lime          = sun;
+  static const limeGlow      = Color(0x33FFC233);
 
-  // ── Text (warm cream / muted sage) ───────────────────────────────────
-  static const textPrimary   = Color(0xFFEDE8DD);
-  static const textSecondary = Color(0xFFA8B5A6);
-  static const textMuted     = Color(0xFF6F8472);
-  static const textDim       = Color(0xFF4A5C4D);
+  static const gold          = sun;
+  static const goldSoft      = Color(0xFFFFD66E);
+  static const goldDeep      = Color(0xFFE0A100);
+  static const goldGlow      = Color(0x33FFC233);
+
+  // ── Danger ───────────────────────────────────────────────────────────
+  static const danger        = Color(0xFFE5484D);
+  static const dangerSoft    = Color(0xFFF07A7E);
+
+  // ── Text ─────────────────────────────────────────────────────────────
+  static const textPrimary   = ink;
+  static const textSecondary = Color(0xFF4A4540);
+  static const textMuted     = Color(0xFF7A726A);
+  static const textDim       = Color(0xFFA39A90);
+
+  // Const ink tints (replacements for Colors.white70 etc. from the old
+  // dark theme — usable inside `const` widgets).
+  static const ink70         = Color(0xB3141414);
+  static const ink60         = Color(0x99141414);
+  static const ink54         = Color(0x8A141414);
+  static const ink38         = Color(0x61141414);
+  static const ink24         = Color(0x3D141414);
+  static const ink12         = Color(0x1F141414);
+  static const ink10         = Color(0x1A141414);
 
   // ── Gradients ────────────────────────────────────────────────────────
   static const primaryGradient = LinearGradient(
-    colors: [green, greenBright],
+    colors: [orange, Color(0xFFFF7A45)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static const deepGradient = LinearGradient(
-    colors: [greenDeep, green],
+    colors: [orangeDeep, orange],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const skyGradient = LinearGradient(
+    colors: [sky, Color(0xFF6B9BFF)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
@@ -69,31 +105,26 @@ class VennColors {
   );
 
   static const backgroundGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [
-      Color(0xFF0F1310),
-      Color(0xFF161D17),
-      Color(0xFF0F1310),
-    ],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [cream, backgroundMid],
   );
 
   // ── Backwards-compat aliases (older code references these) ───────────
   static const greenSoft    = greenBright;
-  static const blue         = teal;
-  static const blueSoft     = teal;
-  static const blueDeep     = greenDeep;
+  static const blue         = sky;
+  static const blueSoft     = sky;
+  static const blueDeep     = Color(0xFF2A5FD6);
   static const blueGlow     = tealGlow;
-  static const indigo       = greenDeep;
-  static const indigoSoft   = green;
-  static const indigoGlow   = greenGlow;
-  static const rose         = green;
-  static const roseSoft     = greenBright;
+  static const indigo       = sky;
+  static const indigoSoft   = Color(0xFF6B9BFF);
+  static const indigoGlow   = tealGlow;
+  static const rose         = orange;
+  static const roseSoft     = orangeSoft;
 
-  // ── Legacy gradient aliases ─────────────────────────────────────────
-  static const indigoGradient  = deepGradient;
-  static const goldGradient    = LinearGradient(
-    colors: [gold, Color(0xFFB8893E)],
+  static const indigoGradient = skyGradient;
+  static const goldGradient   = LinearGradient(
+    colors: [sun, goldDeep],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );

@@ -54,7 +54,7 @@ class VennAvatar extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: isOnline
-                    ? const Color(0xFF4ADE80)
+                    ? VennColors.leaf
                     : AppTheme.textMuted,
                 border: Border.all(
                   color: AppTheme.background,
@@ -91,10 +91,10 @@ class VennAvatar extends StatelessWidget {
       child: Center(
         child: Text(
           name.isNotEmpty ? name[0].toUpperCase() : '?',
-          style: GoogleFonts.cormorantGaramond(
+          style: GoogleFonts.bricolageGrotesque(
             fontSize: size * 0.4,
             fontWeight: FontWeight.w600,
-            color: Colors.white,
+            color: VennColors.textPrimary,
           ),
         ),
       ),

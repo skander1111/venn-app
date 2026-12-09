@@ -43,16 +43,16 @@ class _IntentSubscriptionsPageState extends State<IntentSubscriptionsPage> {
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(
                       Icons.arrow_back_ios_rounded,
-                      color: Colors.white,
+                      color: VennColors.textPrimary,
                       size: 20,
                     ),
                   ),
                   Text(
                     'Notify me when…',
-                    style: GoogleFonts.cormorantGaramond(
+                    style: GoogleFonts.bricolageGrotesque(
                       fontSize: 28,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: VennColors.textPrimary,
                     ),
                   ),
                 ],
@@ -171,7 +171,7 @@ class _CategoryRow extends StatelessWidget {
                   Text(
                     category.label,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: VennColors.textPrimary,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),

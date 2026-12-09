@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../../../core/theme/venn_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../../core/services/discovery_service.dart';
@@ -196,14 +197,14 @@ class _UnverifiedPageState extends State<_UnverifiedPage> {
               ShaderMask(
                 shaderCallback: (bounds) => const LinearGradient(
                   colors: [
-                    Color(0xFF06D6A0),
-                    Color(0xFF4CC9F0),
+                    VennColors.green,
+                    VennColors.sky,
                   ],
                 ).createShader(bounds),
                 child: const Icon(
                   Icons.mark_email_unread_rounded,
                   size: 72,
-                  color: Colors.white,
+                  color: VennColors.onAccent,
                 ),
               ),
 
@@ -211,10 +212,10 @@ class _UnverifiedPageState extends State<_UnverifiedPage> {
 
               Text(
                 'Verify your email',
-                style: GoogleFonts.cormorantGaramond(
+                style: GoogleFonts.bricolageGrotesque(
                   fontSize: 34,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: VennColors.textPrimary,
                 ),
               ),
 
@@ -241,8 +242,8 @@ class _UnverifiedPageState extends State<_UnverifiedPage> {
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       colors: [
-                        Color(0xFF06D6A0),
-                        Color(0xFF4CC9F0),
+                        VennColors.green,
+                        VennColors.sky,
                       ],
                     ),
                     borderRadius: BorderRadius.circular(16),
@@ -260,14 +261,14 @@ class _UnverifiedPageState extends State<_UnverifiedPage> {
                             width: 22,
                             height: 22,
                             child: CircularProgressIndicator(
-                              color: Colors.white,
+                              color: VennColors.textPrimary,
                               strokeWidth: 2,
                             ),
                           )
                         : const Text(
                             "I've verified my email",
                             style: TextStyle(
-                              color: Colors.white,
+                              color: VennColors.textPrimary,
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
                             ),

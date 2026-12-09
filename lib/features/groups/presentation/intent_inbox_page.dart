@@ -69,16 +69,16 @@ class IntentInboxPage extends StatelessWidget {
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(
                       Icons.arrow_back_ios_rounded,
-                      color: Colors.white,
+                      color: VennColors.textPrimary,
                       size: 20,
                     ),
                   ),
                   Text(
                     'Matches for you',
-                    style: GoogleFonts.cormorantGaramond(
+                    style: GoogleFonts.bricolageGrotesque(
                       fontSize: 28,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: VennColors.textPrimary,
                     ),
                   ),
                   const Spacer(),
@@ -209,7 +209,7 @@ class _EmptyInboxState extends State<_EmptyInbox> {
             const Text(
               'Nothing here yet',
               style: TextStyle(
-                color: Colors.white,
+                color: VennColors.textPrimary,
                 fontSize: 17,
                 fontWeight: FontWeight.w600,
               ),
@@ -286,7 +286,7 @@ class _EmptyInboxState extends State<_EmptyInbox> {
                               style: TextStyle(
                                 color: subbed
                                     ? AppTheme.green
-                                    : Colors.white,
+                                    : VennColors.onAccent,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -384,7 +384,7 @@ class _InboxCard extends StatelessWidget {
                         child: Text(
                           groupName,
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: VennColors.textPrimary,
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
                           ),
@@ -465,7 +465,7 @@ class _InboxBellButton extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppTheme.surface,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF1E3A50)),
+                  border: Border.all(color: VennColors.border),
                 ),
                 child: const Icon(
                   Icons.notifications_outlined,
@@ -495,7 +495,7 @@ class _InboxBellButton extends StatelessWidget {
                       unread > 9 ? '9+' : '$unread',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: VennColors.onAccent,
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
                         height: 1,
@@ -637,7 +637,7 @@ class _ForYouCard extends StatelessWidget {
             Text(
               rec.intent.isNotEmpty ? rec.intent : rec.name,
               style: const TextStyle(
-                color: Colors.white,
+                color: VennColors.textPrimary,
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
                 height: 1.3,

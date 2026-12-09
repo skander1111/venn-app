@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/venn_colors.dart';
 import '../services/places_service.dart';
 import '../services/story_service.dart';
 import '../theme/app_theme.dart';
@@ -17,7 +18,7 @@ class PlaceActivityBar extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppTheme.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF1E3A50)),
+          border: Border.all(color: VennColors.border),
         ),
         child: const Row(
           children: [
@@ -29,7 +30,7 @@ class PlaceActivityBar extends StatelessWidget {
                 Text(
                   'Quiet right now',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: VennColors.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
@@ -140,7 +141,7 @@ class PlaceActivityBar extends StatelessWidget {
           // Intent breakdown (only when 2+ different intents)
           if (activity.intentCounts.length > 1) ...[
             const SizedBox(height: 14),
-            const Divider(color: Color(0xFF1E3A50), height: 1),
+            const Divider(color: VennColors.border, height: 1),
             const SizedBox(height: 12),
             Wrap(
               spacing: 6,

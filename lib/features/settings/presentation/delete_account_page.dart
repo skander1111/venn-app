@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/venn_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/services/delete_account_service.dart';
 import '../../../core/theme/app_theme.dart';
@@ -56,15 +57,15 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
               const SizedBox(height: 16),
               Text(
                 'Delete account?',
-                style: GoogleFonts.cormorantGaramond(
+                style: GoogleFonts.bricolageGrotesque(
                   fontSize: 26,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: VennColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 10),
               const Text(
-                'This will permanently delete your account, profile, matches, and all data.\n\nThis cannot be undone.',
+                'This will permanently delete your account, profile, plans, and all data.\n\nThis cannot be undone.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppTheme.textMuted,
@@ -107,7 +108,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                     color: AppTheme.surface,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: const Color(0xFF1E3A50),
+                      color: VennColors.border,
                     ),
                   ),
                   child: const Center(
@@ -164,16 +165,16 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(
                       Icons.arrow_back_ios_rounded,
-                      color: Colors.white,
+                      color: VennColors.textPrimary,
                       size: 20,
                     ),
                   ),
                   Text(
                     'Delete Account',
-                    style: GoogleFonts.cormorantGaramond(
+                    style: GoogleFonts.bricolageGrotesque(
                       fontSize: 28,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: VennColors.textPrimary,
                     ),
                   ),
                 ],
@@ -215,7 +216,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                     SizedBox(height: 10),
                     Text(
                       '• Your profile will be deleted\n'
-                      '• All your matches will be removed\n'
+                      '• You will leave all your plans\n'
                       '• Your stories will disappear\n'
                       '• Your chat history will be lost\n'
                       '• Your reputation score will be gone\n'
@@ -235,7 +236,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
               const Text(
                 'Enter your password to confirm',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: VennColors.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
@@ -246,7 +247,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
               TextField(
                 controller: _passwordController,
                 obscureText: _obscure,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(color: VennColors.textPrimary),
                 decoration: InputDecoration(
                   hintText: 'Your password',
                   hintStyle: const TextStyle(color: AppTheme.textMuted),

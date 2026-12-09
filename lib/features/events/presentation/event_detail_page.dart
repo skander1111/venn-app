@@ -67,7 +67,7 @@ class _EventDetailPageState extends State<EventDetailPage> {
                 ),
                 child: const Icon(
                   Icons.arrow_back_ios_rounded,
-                  color: Colors.white,
+                  color: VennColors.onAccent,
                   size: 18,
                 ),
               ),
@@ -93,10 +93,10 @@ class _EventDetailPageState extends State<EventDetailPage> {
                   // Title
                   Text(
                     widget.event.title,
-                    style: GoogleFonts.cormorantGaramond(
+                    style: GoogleFonts.bricolageGrotesque(
                       fontSize: 28,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: VennColors.textPrimary,
                     ),
                   ),
 
@@ -161,7 +161,7 @@ class _EventDetailPageState extends State<EventDetailPage> {
                           activeGradient: const LinearGradient(
                             colors: [VennColors.greenDeep, VennColors.green],
                           ),
-                          activeColor: Colors.white,
+                          activeColor: VennColors.onAccent,
                           loading: _loading,
                           onTap: () => _markInterest(
                             _myInterest == EventInterest.going
@@ -373,7 +373,7 @@ class _GroupSection extends StatelessWidget {
                 child: Text(
                   'Join Event Group',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: VennColors.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
@@ -417,7 +417,7 @@ class _GroupProgress extends StatelessWidget {
                 child: Text(
                   'Event group',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: VennColors.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
@@ -542,7 +542,7 @@ class _InterestedUsers extends StatelessWidget {
                                   ),
                                   child: const Icon(
                                     Icons.check_rounded,
-                                    color: Colors.white,
+                                    color: VennColors.onAccent,
                                     size: 9,
                                   ),
                                 ),
@@ -688,7 +688,7 @@ class _InterestButton extends StatelessWidget {
               Icon(
                 icon,
                 color: active
-                    ? (activeGradient != null ? Colors.white : activeColor)
+                    ? (activeGradient != null ? VennColors.textPrimary : activeColor)
                     : AppTheme.textMuted,
                 size: 16,
               ),
@@ -697,7 +697,7 @@ class _InterestButton extends StatelessWidget {
                 label,
                 style: TextStyle(
                   color: active
-                      ? (activeGradient != null ? Colors.white : activeColor)
+                      ? (activeGradient != null ? VennColors.textPrimary : activeColor)
                       : AppTheme.textMuted,
                   fontSize: 10,
                   fontWeight: FontWeight.w600,

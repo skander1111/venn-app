@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/venn_colors.dart';
 import 'package:flutter/services.dart';
 import '../services/story_service.dart';
 import '../theme/app_theme.dart';
@@ -63,7 +64,7 @@ class JoinablePicker extends StatelessWidget {
                 border: Border.all(
                   color: isSelected
                       ? color.withOpacity(0.5)
-                      : const Color(0xFF1E3A50),
+                      : VennColors.border,
                   width: isSelected ? 1.5 : 1,
                 ),
               ),
@@ -95,7 +96,7 @@ class JoinablePicker extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                            color: VennColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -118,14 +119,14 @@ class JoinablePicker extends StatelessWidget {
                       shape: BoxShape.circle,
                       color: isSelected ? color : Colors.transparent,
                       border: Border.all(
-                        color: isSelected ? color : const Color(0xFF1E3A50),
+                        color: isSelected ? color : VennColors.border,
                         width: 2,
                       ),
                     ),
                     child: isSelected
                         ? const Icon(
                             Icons.check_rounded,
-                            color: Colors.white,
+                            color: VennColors.textPrimary,
                             size: 13,
                           )
                         : null,

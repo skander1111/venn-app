@@ -1,17 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/services.dart';
 import '../../chat/presentation/chats_list_page.dart';
-import '../../groups/presentation/groups_page.dart';
 import '../../groups/presentation/intent_survey_page.dart';
 import '../../map/presentation/map_page.dart';
-import '../../nearby_chemistry/presentation/nearby_now_page.dart';
+import '../../plans/presentation/plans_page.dart';
 import '../../profile/presentation/profile_page.dart';
-import '../../stories/presentation/stories_page.dart';
 import '../../../core/l10n/app_strings.dart';
+import '../../../core/services/screen_time_service.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/app_colors.dart';
-import 'mood_hub_page.dart';
+import '../../../core/theme/venn_colors.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -21,12 +18,12 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
-  int _currentIndex = 1;
+  int _currentIndex = 0;
+  late final ScreenTimeService _screenTime;
 
   static const _pages = [
+    PlansPage(),
     MapPage(),
-    NearbyNowPage(),
-    StoriesPage(),
     ChatsListPage(),
     ProfilePage(),
   ];
@@ -34,113 +31,118 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void initState() {
     super.initState();
+    _screenTime = ScreenTimeService(onLimitReached: _showPhoneDownNudge);
+    _screenTime.start();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _maybeShowIntentIntro();
+      // One-time "what are you into?" survey — powers plan notifications.
+      if (mounted) IntentSurveyPage.showIfNeeded(context);
     });
   }
 
-  Future<void> _maybeShowIntentIntro() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (prefs.getBool(GroupsPage.intentIntroPrefsKey) != true) {
-      if (!mounted) return;
-      await GroupsPage.showIntentIntro(context);
-      await prefs.setBool(GroupsPage.intentIntroPrefsKey, true);
-    }
+  @override
+  void dispose() {
+    _screenTime.dispose();
+    super.dispose();
+  }
 
-    // Right after the intro, run the category survey (also one-shot).
-    // This kickstarts the subscription system so the bell badge starts
-    // firing on day one instead of feeling cold.
+  void _showPhoneDownNudge() {
     if (!mounted) return;
-    await IntentSurveyPage.showIfNeeded(context);
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => Container(
+        decoration: const BoxDecoration(
+          color: VennColors.cream,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        padding: EdgeInsets.fromLTRB(
+            24, 26, 24, MediaQuery.of(sheetContext).padding.bottom + 22),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('🌤️', style: TextStyle(fontSize: 40)),
+            const SizedBox(height: 10),
+            Text('Phone down for a bit?',
+                style: VennType.display(size: 28, height: 1.1)),
+            const SizedBox(height: 8),
+            Text(
+              "You've spent 10 minutes on Venn today. That's enough "
+              'screen — the good part happens out there. Join a plan, '
+              'then close the app.',
+              style: VennType.body(
+                  size: 15, height: 1.45, color: VennColors.textSecondary),
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              height: 54,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.of(sheetContext).pop();
+                  setState(() => _currentIndex = 0);
+                },
+                child: const Text('Show me plans near me'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: TextButton(
+                onPressed: () {
+                  Navigator.of(sheetContext).pop();
+                  SystemNavigator.pop();
+                },
+                style:
+                    TextButton.styleFrom(foregroundColor: VennColors.ink),
+                child: const Text('Close Venn and go outside'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final c = context.vColors;
-    return Scaffold(
-      backgroundColor: c.background,
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _pages,
-      ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: c.surface,
-          border: Border(
-            top: BorderSide(
-              color: c.green.withOpacity(0.15),
-              width: 0.5,
-            ),
+    final s = S.of(context);
+    final items = [
+      (Icons.wb_sunny_outlined, Icons.wb_sunny_rounded, 'Plans'),
+      (Icons.map_outlined, Icons.map_rounded, s.navMap),
+      (Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded,
+          s.navChats),
+      (Icons.person_outline_rounded, Icons.person_rounded, s.navProfile),
+    ];
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.overlayStyle,
+      child: Scaffold(
+        backgroundColor: VennColors.cream,
+        body: IndexedStack(index: _currentIndex, children: _pages),
+        bottomNavigationBar: Container(
+          decoration: const BoxDecoration(
+            color: VennColors.surface,
+            border: Border(top: BorderSide(color: VennColors.border)),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: c.green.withOpacity(0.08),
-              blurRadius: 30,
-              offset: const Offset(0, -8),
-            ),
-            BoxShadow(
-              color: Colors.black.withOpacity(c.isDark ? 0.5 : 0.08),
-              blurRadius: 20,
-              offset: const Offset(0, -4),
-            ),
-          ],
-        ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 4,
-              vertical: 8,
-            ),
-            child: Builder(
-              builder: (context) {
-                final s = S.of(context);
-                return Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  for (var i = 0; i < items.length; i++)
                     _NavItem(
-                      icon: Icons.map_outlined,
-                      activeIcon: Icons.map_rounded,
-                      label: s.navMap,
-                      index: 0,
-                      currentIndex: _currentIndex,
-                      onTap: () => setState(() => _currentIndex = 0),
+                      icon: items[i].$1,
+                      activeIcon: items[i].$2,
+                      label: items[i].$3,
+                      active: i == _currentIndex,
+                      onTap: () => setState(() => _currentIndex = i),
                     ),
-                    _NavItem(
-                      icon: Icons.radar_outlined,
-                      activeIcon: Icons.radar_rounded,
-                      label: 'Nearby',
-                      index: 1,
-                      currentIndex: _currentIndex,
-                      onTap: () => setState(() => _currentIndex = 1),
-                    ),
-                    _NavItem(
-                      icon: Icons.auto_stories_outlined,
-                      activeIcon: Icons.auto_stories_rounded,
-                      label: s.navStories,
-                      index: 2,
-                      currentIndex: _currentIndex,
-                      onTap: () => setState(() => _currentIndex = 2),
-                    ),
-                    _NavItem(
-                      icon: Icons.chat_bubble_outline_rounded,
-                      activeIcon: Icons.chat_bubble_rounded,
-                      label: s.navChats,
-                      index: 3,
-                      currentIndex: _currentIndex,
-                      onTap: () => setState(() => _currentIndex = 3),
-                    ),
-                    _NavItem(
-                      icon: Icons.person_outline_rounded,
-                      activeIcon: Icons.person_rounded,
-                      label: s.navProfile,
-                      index: 4,
-                      currentIndex: _currentIndex,
-                      onTap: () => setState(() => _currentIndex = 4),
-                    ),
-                  ],
-                );
-              },
+                ],
+              ),
             ),
           ),
         ),
@@ -153,61 +155,44 @@ class _NavItem extends StatelessWidget {
   final IconData icon;
   final IconData activeIcon;
   final String label;
-  final int index;
-  final int currentIndex;
+  final bool active;
   final VoidCallback onTap;
 
   const _NavItem({
     required this.icon,
     required this.activeIcon,
     required this.label,
-    required this.index,
-    required this.currentIndex,
+    required this.active,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isActive = index == currentIndex;
-    final c = context.vColors;
-
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 8,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          gradient: isActive
-              ? LinearGradient(
-                  colors: [
-                    c.green.withOpacity(0.20),
-                    c.green.withOpacity(0.08),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                )
-              : null,
-          borderRadius: BorderRadius.circular(14),
+          color: active ? VennColors.orangeTint : Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              isActive ? activeIcon : icon,
-              size: 22,
-              color: isActive ? c.green : c.textDim,
+              active ? activeIcon : icon,
+              size: 23,
+              color: active ? VennColors.orange : VennColors.textMuted,
             ),
             const SizedBox(height: 3),
             Text(
               label,
-              style: TextStyle(
-                fontSize: 9,
-                fontWeight: isActive ? FontWeight.w700 : FontWeight.w400,
-                color: isActive ? c.green : c.textDim,
+              style: VennType.body(
+                size: 11,
+                weight: active ? FontWeight.w700 : FontWeight.w500,
+                color: active ? VennColors.orange : VennColors.textMuted,
               ),
             ),
           ],

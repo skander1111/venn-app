@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/venn_colors.dart';
 import 'dart:math' as math;
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_colors.dart';
@@ -170,7 +171,7 @@ class _VennPainter extends CustomPainter {
 
     // Outer glow
     final glowPaint = Paint()
-      ..color = const Color(0xFF00C57C).withOpacity(0.15)
+      ..color = VennColors.green.withOpacity(0.15)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18);
 
     canvas.drawCircle(Offset(lx, cy), r + 6, glowPaint);
@@ -178,26 +179,26 @@ class _VennPainter extends CustomPainter {
 
     // Left circle
     final leftPaint = Paint()
-      ..color = const Color(0xFF00C57C).withOpacity(0.55)
+      ..color = VennColors.green.withOpacity(0.55)
       ..style = PaintingStyle.fill;
     canvas.drawCircle(Offset(lx, cy), r, leftPaint);
 
     // Right circle
     final rightPaint = Paint()
-      ..color = const Color(0xFF00C57C).withOpacity(0.55)
+      ..color = VennColors.green.withOpacity(0.55)
       ..style = PaintingStyle.fill;
     canvas.drawCircle(Offset(rx, cy), r, rightPaint);
 
     // Intersection highlight (brighter center)
     final path = _intersectionPath(lx, rx, cy, r);
     final interPaint = Paint()
-      ..color = const Color(0xFF00C57C).withOpacity(0.55)
+      ..color = VennColors.green.withOpacity(0.55)
       ..style = PaintingStyle.fill;
     canvas.drawPath(path, interPaint);
 
     // Circle outlines
     final strokePaint = Paint()
-      ..color = const Color(0xFF00C57C).withOpacity(0.9)
+      ..color = VennColors.green.withOpacity(0.9)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
     canvas.drawCircle(Offset(lx, cy), r, strokePaint);
@@ -262,7 +263,7 @@ class _VennWordmark extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'connect around what matters',
+                'less scrolling. more living.',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w300,

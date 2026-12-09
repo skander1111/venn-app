@@ -1,20 +1,18 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import '../../../core/theme/venn_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../core/services/follow_service.dart';
 import '../../../core/services/rating_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/intent_badge.dart';
 import '../../../core/widgets/intent_badge_row.dart';
-import '../../../core/widgets/joinable_badge.dart';
 import '../../../core/widgets/reputation_badge.dart';
 import '../../../core/widgets/reputation_context_card.dart';
 import '../../../core/widgets/reputation_tags_row.dart';
 import '../../../core/widgets/rate_user_sheet.dart';
 import '../../../core/widgets/venn_avatar.dart';
-import '../../stories/presentation/story_viewer_page.dart';
 
 class PublicProfilePage extends StatefulWidget {
   final String uid;
@@ -31,36 +29,6 @@ class PublicProfilePage extends StatefulWidget {
 }
 
 class _PublicProfilePageState extends State<PublicProfilePage> {
-  final _followService = FollowService();
-  bool _following = false;
-  bool _followLoading = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _checkFollowing();
-  }
-
-  Future<void> _checkFollowing() async {
-    final following = await _followService.isFollowing(widget.uid);
-    if (mounted) setState(() => _following = following);
-  }
-
-  Future<void> _toggleFollow() async {
-    if (_followLoading) return;
-    setState(() => _followLoading = true);
-    try {
-      if (_following) {
-        await _followService.unfollow(widget.uid);
-      } else {
-        await _followService.follow(widget.uid);
-      }
-      if (mounted) setState(() => _following = !_following);
-    } finally {
-      if (mounted) setState(() => _followLoading = false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -87,10 +55,6 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                     ?.map((k, v) => MapEntry(k, (v as num).toInt())) ??
                 {},
           );
-          final followersCount =
-              (data['followersCount'] as num?)?.toInt() ?? 0;
-          final followingCount =
-              (data['followingCount'] as num?)?.toInt() ?? 0;
           final hideReputation = data['hideReputation'] as bool? ?? false;
 
           return Stack(
@@ -130,12 +94,12 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                             color: AppTheme.surface,
                             borderRadius: BorderRadius.circular(12),
                             border:
-                                Border.all(color: const Color(0xFF2A2A45)),
+                                Border.all(color: VennColors.border),
                           ),
                           child: const Icon(
                             Icons.arrow_back_ios_new_rounded,
                             size: 16,
-                            color: Colors.white,
+                            color: VennColors.textPrimary,
                           ),
                         ),
                       ),
@@ -175,7 +139,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                                               begin: Alignment.bottomCenter,
                                               end: Alignment.topCenter,
                                               colors: [
-                                                Color(0xDD0A1020),
+                                                Color(0xB3141414),
                                                 Colors.transparent,
                                               ],
                                             ),
@@ -198,11 +162,11 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                                                   child: Text(
                                                     displayName,
                                                     style: GoogleFonts
-                                                        .cormorantGaramond(
+                                                        .bricolageGrotesque(
                                                       fontSize: 32,
                                                       fontWeight:
                                                           FontWeight.w600,
-                                                      color: Colors.white,
+                                                      color: VennColors.onAccent,
                                                     ),
                                                   ),
                                                 ),
@@ -222,7 +186,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                                                     child: Text(
                                                       age,
                                                       style: const TextStyle(
-                                                        color: Colors.white,
+                                                        color: VennColors.onAccent,
                                                         fontSize: 14,
                                                         fontWeight:
                                                             FontWeight.w700,
@@ -250,7 +214,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                                           child: Text(
                                             '${e.key + 1} / ${photoUrls.length}',
                                             style: const TextStyle(
-                                              color: Colors.white,
+                                              color: VennColors.onAccent,
                                               fontSize: 11,
                                               fontWeight: FontWeight.w600,
                                             ),
@@ -276,10 +240,10 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                         Center(
                           child: Text(
                             displayName,
-                            style: GoogleFonts.cormorantGaramond(
+                            style: GoogleFonts.bricolageGrotesque(
                               fontSize: 30,
                               fontWeight: FontWeight.w600,
-                              color: Colors.white,
+                              color: VennColors.textPrimary,
                             ),
                           ),
                         ),
@@ -333,80 +297,6 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                         );
                       }),
 
-                      // Follower / Following counts
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _CountChip(
-                              label: 'Followers', count: followersCount),
-                          const SizedBox(width: 10),
-                          _CountChip(
-                              label: 'Following', count: followingCount),
-                        ],
-                      ),
-
-                      const SizedBox(height: 20),
-
-                      // Follow button
-                      GestureDetector(
-                        onTap: _toggleFollow,
-                        child: Container(
-                          width: double.infinity,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: _following
-                                ? AppTheme.surface
-                                : AppTheme.green.withOpacity(0.12),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: _following
-                                  ? const Color(0xFF2A2A45)
-                                  : AppTheme.green.withOpacity(0.5),
-                            ),
-                          ),
-                          child: Center(
-                            child: _followLoading
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      color: AppTheme.green,
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        _following
-                                            ? Icons.person_remove_rounded
-                                            : Icons.person_add_rounded,
-                                        color: _following
-                                            ? AppTheme.textMuted
-                                            : AppTheme.green,
-                                        size: 18,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Text(
-                                        _following
-                                            ? 'Unfollow'
-                                            : 'Follow',
-                                        style: TextStyle(
-                                          color: _following
-                                              ? AppTheme.textMuted
-                                              : AppTheme.green,
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 24),
-
                       // Reputation section (hidden if user has premium hideReputation)
                       if (!hideReputation) ...[
                         const Text(
@@ -427,7 +317,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                             color: AppTheme.surface,
                             borderRadius: BorderRadius.circular(16),
                             border:
-                                Border.all(color: const Color(0xFF2A2A45)),
+                                Border.all(color: VennColors.border),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -470,261 +360,6 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                         const SizedBox(height: 24),
                       ],
 
-                      // ── Recent public stories ─────────────────────────────
-                      StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                        stream: FirebaseFirestore.instance
-                            .collection('story_groups')
-                            .where('authorId', isEqualTo: widget.uid)
-                            .where('expiresAt',
-                                isGreaterThan: Timestamp.now())
-                            .orderBy('expiresAt', descending: true)
-                            .limit(3)
-                            .snapshots(),
-                        builder: (context, storySnap) {
-                          final stories = storySnap.data?.docs ?? [];
-                          if (stories.isEmpty) return const SizedBox.shrink();
-
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Section header
-                              Row(
-                                children: [
-                                  const Text(
-                                    'LIVE STORIES',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppTheme.textMuted,
-                                      letterSpacing: 1,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppTheme.green.withOpacity(0.12),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: Text(
-                                      '${stories.length}',
-                                      style: const TextStyle(
-                                        fontSize: 10,
-                                        color: AppTheme.green,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-
-                              const SizedBox(height: 12),
-
-                              // Story cards
-                              Column(
-                                children: stories.map((doc) {
-                                  final storyData = doc.data();
-                                  final intent =
-                                      storyData['intent'] as String?;
-                                  final joinable =
-                                      storyData['joinable'] as String?;
-                                  final expiresAt =
-                                      storyData['expiresAt'] as Timestamp?;
-                                  final hoursLeft = expiresAt == null
-                                      ? 0
-                                      : expiresAt
-                                          .toDate()
-                                          .difference(DateTime.now())
-                                          .inHours;
-
-                                  return GestureDetector(
-                                    onTap: () {
-                                      HapticFeedback.lightImpact();
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder: (_) => StoryViewerPage(
-                                            groupId: doc.id,
-                                            authorName: displayName,
-                                            authorPhotoUrl: photoUrl,
-                                            authorId: widget.uid,
-                                            createdAt: storyData['createdAt']
-                                                as Timestamp?,
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                    child: Container(
-                                      margin:
-                                          const EdgeInsets.only(bottom: 10),
-                                      padding: const EdgeInsets.all(14),
-                                      decoration: BoxDecoration(
-                                        color: AppTheme.surface,
-                                        borderRadius:
-                                            BorderRadius.circular(16),
-                                        border: Border.all(
-                                          color: joinable == 'openToJoin'
-                                              ? AppTheme.green.withOpacity(0.4)
-                                              : const Color(0xFF1E3A50),
-                                        ),
-                                      ),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          // Story item preview
-                                          StreamBuilder<QuerySnapshot<
-                                              Map<String, dynamic>>>(
-                                            stream: FirebaseFirestore.instance
-                                                .collection('story_groups')
-                                                .doc(doc.id)
-                                                .collection('items')
-                                                .orderBy('orderIndex')
-                                                .limit(1)
-                                                .snapshots(),
-                                            builder: (context, itemSnap) {
-                                              final itemData = itemSnap
-                                                  .data?.docs.firstOrNull
-                                                  ?.data();
-                                              final type =
-                                                  (itemData?['type'] ?? 'text')
-                                                      .toString();
-                                              final text =
-                                                  (itemData?['text'] ?? '')
-                                                      .toString();
-
-                                              return Row(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  Container(
-                                                    width: 36,
-                                                    height: 36,
-                                                    decoration: BoxDecoration(
-                                                      color: AppTheme.green
-                                                          .withOpacity(0.1),
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              10),
-                                                    ),
-                                                    child: Center(
-                                                      child: Text(
-                                                        type == 'image'
-                                                            ? '📸'
-                                                            : type == 'video'
-                                                                ? '🎥'
-                                                                : '💬',
-                                                        style: const TextStyle(
-                                                            fontSize: 16),
-                                                      ),
-                                                    ),
-                                                  ),
-
-                                                  const SizedBox(width: 10),
-
-                                                  Expanded(
-                                                    child: Column(
-                                                      crossAxisAlignment:
-                                                          CrossAxisAlignment
-                                                              .start,
-                                                      children: [
-                                                        if (text.isNotEmpty)
-                                                          Text(
-                                                            text,
-                                                            style:
-                                                                const TextStyle(
-                                                              fontSize: 14,
-                                                              color:
-                                                                  Colors.white,
-                                                              height: 1.4,
-                                                            ),
-                                                            maxLines: 2,
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                          )
-                                                        else
-                                                          Text(
-                                                            type == 'image'
-                                                                ? 'Shared a photo'
-                                                                : 'Shared a video',
-                                                            style:
-                                                                const TextStyle(
-                                                              fontSize: 14,
-                                                              color: AppTheme
-                                                                  .textMuted,
-                                                            ),
-                                                          ),
-                                                      ],
-                                                    ),
-                                                  ),
-
-                                                  Text(
-                                                    '${hoursLeft}h',
-                                                    style: const TextStyle(
-                                                      fontSize: 11,
-                                                      color: AppTheme.textMuted,
-                                                    ),
-                                                  ),
-                                                ],
-                                              );
-                                            },
-                                          ),
-
-                                          // Intent + joinable badges
-                                          if (intent != null ||
-                                              (joinable != null &&
-                                                  joinable !=
-                                                      'openToReplies')) ...[
-                                            const SizedBox(height: 10),
-                                            Wrap(
-                                              spacing: 6,
-                                              children: [
-                                                if (intent != null)
-                                                  IntentBadge(intent: intent),
-                                                if (joinable != null &&
-                                                    joinable != 'openToReplies')
-                                                  JoinableBadge(
-                                                      joinable: joinable),
-                                              ],
-                                            ),
-                                          ],
-
-                                          const SizedBox(height: 8),
-                                          Row(
-                                            children: [
-                                              const Icon(
-                                                Icons
-                                                    .play_circle_outline_rounded,
-                                                color: AppTheme.textMuted,
-                                                size: 13,
-                                              ),
-                                              const SizedBox(width: 4),
-                                              Text(
-                                                'Tap to view story',
-                                                style: TextStyle(
-                                                  fontSize: 11,
-                                                  color: AppTheme.textMuted
-                                                      .withOpacity(0.7),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                }).toList(),
-                              ),
-
-                              const SizedBox(height: 24),
-                            ],
-                          );
-                        },
-                      ),
-
                       // Rate button
                       SizedBox(
                         width: double.infinity,
@@ -759,13 +394,13 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [Color(0xFFF4C430), Color(0xFFE5A800)],
+                                colors: [VennColors.sun, VennColors.goldDeep],
                               ),
                               borderRadius: BorderRadius.circular(14),
                               boxShadow: [
                                 BoxShadow(
                                   color:
-                                      const Color(0xFFF4C430).withOpacity(0.3),
+                                      VennColors.sun.withOpacity(0.3),
                                   blurRadius: 12,
                                   offset: const Offset(0, 4),
                                 ),
@@ -775,12 +410,12 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(Icons.star_rounded,
-                                    color: Colors.white, size: 18),
+                                    color: VennColors.textPrimary, size: 18),
                                 SizedBox(width: 8),
                                 Text(
                                   'Rate this person',
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: VennColors.textPrimary,
                                     fontSize: 15,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -797,48 +432,6 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
             ],
           );
         },
-      ),
-    );
-  }
-}
-
-// ── Count chip ────────────────────────────────────────────────────────────────
-
-class _CountChip extends StatelessWidget {
-  final String label;
-  final int count;
-
-  const _CountChip({required this.label, required this.count});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppTheme.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF2A2A45)),
-      ),
-      child: RichText(
-        text: TextSpan(
-          children: [
-            TextSpan(
-              text: '$count ',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            TextSpan(
-              text: label,
-              style: const TextStyle(
-                color: AppTheme.textMuted,
-                fontSize: 13,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

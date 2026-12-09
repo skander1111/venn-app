@@ -16,7 +16,7 @@ import 'features/auth/presentation/auth_gate.dart';
 import 'features/chat/presentation/chat_page.dart';
 import 'features/groups/presentation/group_chat_page.dart';
 import 'features/groups/presentation/intent_inbox_page.dart';
-import 'features/places/presentation/place_detail_page.dart';
+import 'features/profile/presentation/profile_page.dart';
 import 'features/splash/presentation/splash_screen.dart';
 import 'firebase_options.dart';
 
@@ -63,12 +63,7 @@ void main() async {
       await BackgroundLocationService.init();
     } catch (_) {}
 
-    SystemChrome.setSystemUIOverlayStyle(
-      const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-      ),
-    );
+    SystemChrome.setSystemUIOverlayStyle(AppTheme.overlayStyle);
 
     runApp(const VennApp());
   }, (error, stack) {
@@ -142,28 +137,9 @@ class _VennAppState extends State<VennApp> {
     }
 
     if (type == 'rating') {
-      navigatorKey.currentState?.pushNamed('/profile');
-    }
-
-    if (type == 'match') {
-      navigatorKey.currentState?.pushNamed('/matches');
-    }
-
-    // ── Nearby stories / place story → open place detail ──
-    if (type == 'nearby_stories' || type == 'place_story') {
-      final placeId = message.data['placeId'] ?? '';
-      final placeName = message.data['placeName'] ?? '';
-      if (placeId.isNotEmpty) {
-        navigatorKey.currentState?.push(
-          MaterialPageRoute(
-            builder: (_) => PlaceDetailPage(
-              placeId: placeId,
-              placeName: placeName,
-              placeCategory: 'place',
-            ),
-          ),
-        );
-      }
+      navigatorKey.currentState?.push(
+        MaterialPageRoute(builder: (_) => const ProfilePage()),
+      );
     }
 
     // ── Intent match → open the matching group chat directly ──

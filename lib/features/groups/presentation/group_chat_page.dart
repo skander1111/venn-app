@@ -2,14 +2,17 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../core/services/group_service.dart';
-import '../../../core/services/live_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/venn_colors.dart';
+import '../../../core/widgets/icebreaker_sheet.dart';
 import '../../../core/widgets/rate_user_sheet.dart';
 import '../../../core/widgets/venn_avatar.dart';
-import 'group_live_page.dart';
+import '../../plans/presentation/plan_widgets.dart';
 
+/// The chat for a plan (or an older group). It is a tool to get people to
+/// the meetup, not a place to hang out: it opens when you join and closes
+/// a day after the plan (`expiresAt`).
 class GroupChatPage extends StatefulWidget {
   final String groupId;
   final String groupName;
@@ -26,18 +29,25 @@ class GroupChatPage extends StatefulWidget {
 
 class _GroupChatPageState extends State<GroupChatPage> {
   final _groupService = GroupService();
-  final _liveService = LiveService();
   final _messageController = TextEditingController();
   final _scrollController = ScrollController();
   final myUid = FirebaseAuth.instance.currentUser?.uid ?? '';
   bool _sending = false;
   bool _hasText = false;
+  bool _joining = false;
+
+  late final Stream<DocumentSnapshot<Map<String, dynamic>>> _groupStream =
+      FirebaseFirestore.instance
+          .collection('groups')
+          .doc(widget.groupId)
+          .snapshots();
 
   @override
   void initState() {
     super.initState();
     _messageController.addListener(() {
-      setState(() => _hasText = _messageController.text.trim().isNotEmpty);
+      final has = _messageController.text.trim().isNotEmpty;
+      if (has != _hasText) setState(() => _hasText = has);
     });
   }
 
@@ -60,117 +70,6 @@ class _GroupChatPageState extends State<GroupChatPage> {
     });
   }
 
-  Future<void> _leaveAndPromptRatings() async {
-    final contributors =
-        await _groupService.getActiveContributors(widget.groupId);
-    if (!mounted) return;
-    await _groupService.leaveGroup(widget.groupId);
-    if (!mounted) return;
-    if (contributors.isNotEmpty) {
-      await _showGroupRatingSheet(contributors);
-    }
-    if (!mounted) return;
-    Navigator.of(context).pop();
-  }
-
-  Future<void> _showGroupRatingSheet(
-      List<Map<String, dynamic>> contributors) async {
-    await showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (_) => _GroupRatingSheet(contributors: contributors),
-    );
-  }
-
-  void _showLeaveDialog() {
-    showDialog(
-      context: context,
-      builder: (_) => Dialog(
-        backgroundColor: Colors.transparent,
-        child: Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: AppTheme.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFF1E3A50)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Leave group?',
-                style: GoogleFonts.cormorantGaramond(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'You can rate the members before leaving.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppTheme.textMuted, fontSize: 13),
-              ),
-              const SizedBox(height: 24),
-              GestureDetector(
-                onTap: () {
-                  Navigator.of(context).pop();
-                  _leaveAndPromptRatings();
-                },
-                child: Container(
-                  width: double.infinity,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF06D6A0), Color(0xFF4CC9F0)],
-                    ),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Center(
-                    child: Text(
-                      'Leave + Rate members',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              GestureDetector(
-                onTap: () async {
-                  Navigator.of(context).pop();
-                  await _groupService.leaveGroup(widget.groupId);
-                  if (mounted) Navigator.of(context).pop();
-                },
-                child: Container(
-                  width: double.infinity,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: AppTheme.surface,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFF1E3A50)),
-                  ),
-                  child: const Center(
-                    child: Text(
-                      'Just leave',
-                      style: TextStyle(
-                        color: AppTheme.textMuted,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   Future<void> _send() async {
     final text = _messageController.text.trim();
     if (text.isEmpty) return;
@@ -180,19 +79,98 @@ class _GroupChatPageState extends State<GroupChatPage> {
     setState(() => _sending = true);
 
     try {
-      await _groupService.sendMessage(
-        groupId: widget.groupId,
-        text: text,
-      );
+      await _groupService.sendMessage(groupId: widget.groupId, text: text);
       _scrollToBottom();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Send failed: $e')),
+        const SnackBar(content: Text("Message didn't send. Try again.")),
       );
     } finally {
       if (mounted) setState(() => _sending = false);
     }
+  }
+
+  Future<void> _openIcebreakers(String title, String place) async {
+    final line = await IcebreakerSheet.show(
+      context,
+      planTitle: title,
+      placeName: place,
+    );
+    if (line == null || !mounted) return;
+    _messageController.text = line;
+    _messageController.selection =
+        TextSelection.collapsed(offset: line.length);
+  }
+
+  Future<void> _join() async {
+    setState(() => _joining = true);
+    try {
+      final result = await _groupService.joinPlan(widget.groupId);
+      if (!mounted) return;
+      if (result != GroupJoinResult.canJoin &&
+          result != GroupJoinResult.alreadyMember) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(result.message)));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Couldn't join right now.")),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _joining = false);
+    }
+  }
+
+  Future<void> _rateMembers() async {
+    final contributors =
+        await _groupService.getActiveContributors(widget.groupId);
+    if (!mounted) return;
+    if (contributors.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Nobody to tag from this plan.')),
+      );
+      return;
+    }
+    await showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) => _GroupRatingSheet(contributors: contributors),
+    );
+  }
+
+  void _confirmLeave() {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: VennColors.cream,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: Text('Leave this plan?', style: VennType.display(size: 22)),
+        content: Text(
+          "Your spot opens up for someone else. Let the group know if "
+          "you can't make it — it's kind.",
+          style: VennType.body(size: 14.5, color: VennColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Stay'),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.of(dialogContext).pop();
+              await _groupService.leaveGroup(widget.groupId);
+              if (mounted) Navigator.of(context).pop();
+            },
+            style: TextButton.styleFrom(foregroundColor: VennColors.danger),
+            child: const Text('Leave'),
+          ),
+        ],
+      ),
+    );
   }
 
   String _formatTime(Timestamp? timestamp) {
@@ -201,639 +179,591 @@ class _GroupChatPageState extends State<GroupChatPage> {
     return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
   }
 
-  bool _showSenderName(
-      List<QueryDocumentSnapshot<Map<String, dynamic>>> docs, int index) {
-    if (index == 0) return true;
-    return docs[index].data()['senderId'] !=
-        docs[index - 1].data()['senderId'];
-  }
-
-  // Gold color per sender (consistent)
   Color _senderColor(String senderId) {
-    final colors = [
-      const Color(0xFFE8426A),
-      const Color(0xFFD4A853),
-      const Color(0xFF7B61FF),
-      const Color(0xFF22C55E),
-      const Color(0xFF3B82F6),
+    const colors = [
+      VennColors.orange,
+      VennColors.sky,
+      VennColors.goldDeep,
+      VennColors.leaf,
+      VennColors.orangeDeep,
     ];
     return colors[senderId.hashCode.abs() % colors.length];
-  }
-
-  void _openLive({required bool asHost}) {
-    Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => GroupLivePage(
-        groupId: widget.groupId,
-        groupName: widget.groupName,
-        isHost: asHost,
-      ),
-    ));
-  }
-
-  void _showLiveOptions(Map<String, dynamic>? liveSession) {
-    final isHost = liveSession?['hostUid'] == myUid;
-    final hasLive = liveSession != null;
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (_) => Container(
-        decoration: const BoxDecoration(
-          color: Color(0xFF0D1420),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          border: Border(top: BorderSide(color: Color(0xFF1A2840))),
-        ),
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: const Color(0xFF1A2840),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 20),
-            if (hasLive) ...[
-              // Join existing stream
-              _liveOptionBtn(
-                icon: Icons.live_tv_rounded,
-                label: 'Watch live stream',
-                sub: 'Hosted by ${liveSession!['hostName']}',
-                color: const Color(0xFF06D6A0),
-                onTap: () {
-                  Navigator.of(context).pop();
-                  _openLive(asHost: false);
-                },
-              ),
-              if (isHost) ...[
-                const SizedBox(height: 10),
-                _liveOptionBtn(
-                  icon: Icons.call_end_rounded,
-                  label: 'End live stream',
-                  sub: 'Stop your current stream',
-                  color: const Color(0xFFEF4565),
-                  onTap: () async {
-                    Navigator.of(context).pop();
-                    await _liveService.endLiveSession(widget.groupId);
-                  },
-                ),
-              ],
-            ] else ...[
-              _liveOptionBtn(
-                icon: Icons.videocam_rounded,
-                label: 'Go live',
-                sub: 'Start a live video for this group',
-                color: const Color(0xFFEF4565),
-                onTap: () {
-                  Navigator.of(context).pop();
-                  _openLive(asHost: true);
-                },
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _liveOptionBtn({
-    required IconData icon,
-    required String label,
-    required String sub,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: color.withOpacity(0.08),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: color.withOpacity(0.25)),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: color, size: 22),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label,
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(sub,
-                      style: const TextStyle(
-                          color: AppTheme.textMuted, fontSize: 12)),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: StreamBuilder<Map<String, dynamic>?>(
-        stream: _liveService.streamLiveSession(widget.groupId),
-        builder: (context, liveSnap) {
-          final liveSession = liveSnap.data;
+      backgroundColor: VennColors.cream,
+      body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+        stream: _groupStream,
+        builder: (context, snap) {
+          final data = snap.data?.data() ?? const <String, dynamic>{};
+          final title = (data['name'] ?? widget.groupName).toString();
+          final emoji = (data['activityEmoji'] ?? '✨').toString();
+          final place = (data['placeName'] ?? '').toString();
+          final start = GroupService.planStart(data);
+          final expiresAt = (data['expiresAt'] as Timestamp?)?.toDate();
+          final closed =
+              expiresAt != null && expiresAt.isBefore(DateTime.now());
+          final members = List<String>.from(data['memberIds'] ?? const []);
+          final isMember = members.contains(myUid);
+          final loaded = snap.hasData;
+
           return Column(
-        children: [
-          // Header
-          Container(
-            decoration: BoxDecoration(
-              color: AppTheme.background,
-              border: Border(
-                bottom: BorderSide(
-                  color: const Color(0xFF2A2A45).withOpacity(0.6),
-                ),
+            children: [
+              _Header(
+                title: title,
+                emoji: emoji,
+                subtitle: [
+                  if (data['eventStartAt'] != null) planTimeLabel(start),
+                  '${members.length} going',
+                ].join(' · '),
+                onBack: () => Navigator.of(context).pop(),
+                onInfo: () => PlanSheet.show(context, widget.groupId),
+                onLeave: isMember && !closed ? _confirmLeave : null,
               ),
-            ),
-            child: SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 16, 12),
-                child: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => Navigator.of(context).pop(),
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: AppTheme.surface,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFF2A2A45)),
-                        ),
-                        child: const Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 16,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(width: 12),
-
-                    // Group avatar
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [AppTheme.gold, Color(0xFFB8860B)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(13),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppTheme.gold.withOpacity(0.3),
-                            blurRadius: 10,
-                          ),
-                        ],
-                      ),
-                      child: Center(
-                        child: Text(
-                          widget.groupName.isNotEmpty
-                              ? widget.groupName[0].toUpperCase()
-                              : '#',
-                          style: const TextStyle(
-                            color: Colors.black87,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(width: 12),
-
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            widget.groupName,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
-                          const Text(
-                            'Group · expires in 6h',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: AppTheme.textMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // Live button
-                    GestureDetector(
-                      onTap: () => _showLiveOptions(liveSession),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          gradient: liveSession != null
-                              ? const LinearGradient(
-                                  colors: [
-                                    Color(0xFFEF4565),
-                                    Color(0xFFB5195E)
-                                  ],
-                                )
-                              : null,
-                          color: liveSession != null
-                              ? null
-                              : const Color(0xFF1A2840),
-                          borderRadius: BorderRadius.circular(10),
-                          border: liveSession != null
-                              ? null
-                              : Border.all(
-                                  color: const Color(0xFF243552)),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              liveSession != null
-                                  ? Icons.live_tv_rounded
-                                  : Icons.videocam_rounded,
-                              color: Colors.white,
-                              size: 14,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              liveSession != null ? 'LIVE' : 'Live',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    IconButton(
-                      onPressed: _showLeaveDialog,
-                      icon: const Icon(
-                        Icons.exit_to_app_rounded,
-                        color: AppTheme.textMuted,
-                        size: 20,
-                      ),
-                    ),
-                  ],
+              if (loaded && isMember)
+                _MeetBanner(
+                  closed: closed,
+                  place: place,
+                  when: data['eventStartAt'] != null
+                      ? planTimeLabel(start)
+                      : null,
                 ),
+              Expanded(
+                child: !loaded
+                    ? const Center(child: CircularProgressIndicator())
+                    : !isMember
+                        ? _JoinGate(
+                            title: title,
+                            emoji: emoji,
+                            place: place,
+                            when: data['eventStartAt'] != null
+                                ? planTimeLabel(start)
+                                : null,
+                            full: GroupService.isFull(data),
+                            closed: closed,
+                            joining: _joining,
+                            onJoin: _join,
+                          )
+                        : _messages(title, place),
               ),
-            ),
-          ),
+              if (loaded && isMember)
+                closed
+                    ? _ClosedBar(onRate: _rateMembers)
+                    : _inputBar(title, place),
+            ],
+          );
+        },
+      ),
+    );
+  }
 
-          // Live session banner
-          if (liveSession != null)
-            GestureDetector(
-              onTap: () => _openLive(asHost: liveSession['hostUid'] == myUid),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 10),
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Color(0xFFEF4565), Color(0xFFB5195E)],
+  Widget _messages(String title, String place) {
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      key: const ValueKey('messages'),
+      stream: _groupService.streamMessages(widget.groupId),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final docs = snapshot.data?.docs ?? [];
+
+        if (docs.isEmpty) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('👋', style: TextStyle(fontSize: 44)),
+                  const SizedBox(height: 12),
+                  Text('Say hi first', style: VennType.display(size: 24)),
+                  const SizedBox(height: 6),
+                  Text(
+                    "Someone has to. A quick hello makes meeting up way "
+                    "less awkward.",
+                    textAlign: TextAlign.center,
+                    style: VennType.body(
+                        size: 14.5,
+                        height: 1.4,
+                        color: VennColors.textSecondary),
                   ),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.circle,
-                        color: Colors.white, size: 8),
-                    const SizedBox(width: 8),
-                    Expanded(
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: () => _openIcebreakers(title, place),
+                    icon: const Text('💡'),
+                    label: const Text('Need an icebreaker?'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: VennColors.ink,
+                      side: const BorderSide(color: VennColors.border),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16)),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 18, vertical: 12),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        _scrollToBottom();
+
+        return ListView.builder(
+          controller: _scrollController,
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          itemCount: docs.length,
+          itemBuilder: (context, index) {
+            final data = docs[index].data();
+            final senderId = data['senderId']?.toString() ?? '';
+            final senderName = data['senderName']?.toString() ?? 'Someone';
+            final text = data['text']?.toString() ?? '';
+            final time = _formatTime(data['createdAt'] as Timestamp?);
+            final isMine = senderId == myUid;
+            final showName = !isMine &&
+                (index == 0 || docs[index - 1].data()['senderId'] != senderId);
+            final nextIsSame = index < docs.length - 1 &&
+                docs[index + 1].data()['senderId'] == senderId;
+
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: nextIsSame ? 3 : 10,
+                left: isMine ? 60 : 0,
+                right: isMine ? 0 : 60,
+              ),
+              child: Column(
+                crossAxisAlignment:
+                    isMine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                children: [
+                  if (showName)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4, bottom: 4),
                       child: Text(
-                        '${liveSession['hostName']} is live — tap to watch',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
+                        senderName,
+                        style: VennType.body(
+                          size: 12,
+                          weight: FontWeight.w700,
+                          color: _senderColor(senderId),
                         ),
                       ),
                     ),
-                    const Icon(Icons.arrow_forward_ios_rounded,
-                        color: Colors.white70, size: 13),
-                  ],
-                ),
-              ),
-            ),
-
-          // Messages
-          Expanded(
-            child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-              stream: _groupService.streamMessages(widget.groupId),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(
-                    child: CircularProgressIndicator(
-                      color: AppTheme.rose,
-                      strokeWidth: 2,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 15, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: isMine ? VennColors.orange : VennColors.surface,
+                      borderRadius: BorderRadius.only(
+                        topLeft: const Radius.circular(20),
+                        topRight: const Radius.circular(20),
+                        bottomLeft: Radius.circular(isMine ? 20 : 6),
+                        bottomRight: Radius.circular(isMine ? 6 : 20),
+                      ),
+                      border: isMine
+                          ? null
+                          : Border.all(color: VennColors.border),
                     ),
-                  );
-                }
-
-                final docs = snapshot.data?.docs ?? [];
-
-                if (docs.isEmpty) {
-                  return Center(
                     child: Column(
-                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Container(
-                          width: 64,
-                          height: 64,
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [AppTheme.gold, Color(0xFFB8860B)],
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppTheme.gold.withOpacity(0.3),
-                                blurRadius: 20,
-                              ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.group_rounded,
-                            color: Colors.black87,
-                            size: 28,
+                        Text(
+                          text,
+                          style: VennType.body(
+                            size: 15,
+                            height: 1.35,
+                            color: isMine
+                                ? VennColors.onAccent
+                                : VennColors.ink,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 3),
                         Text(
-                          'Start the conversation',
-                          style: GoogleFonts.cormorantGaramond(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Say hello to ${widget.groupName}',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: AppTheme.textMuted,
+                          time,
+                          style: VennType.body(
+                            size: 10.5,
+                            color: isMine
+                                ? VennColors.onAccent.withOpacity(0.75)
+                                : VennColors.textDim,
                           ),
                         ),
                       ],
                     ),
-                  );
-                }
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
 
-                _scrollToBottom();
-
-                return ListView.builder(
-                  controller: _scrollController,
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                  itemCount: docs.length,
-                  itemBuilder: (context, index) {
-                    final data = docs[index].data();
-                    final senderId = data['senderId']?.toString() ?? '';
-                    final senderName =
-                        data['senderName']?.toString() ?? 'Unknown';
-                    final text = data['text']?.toString() ?? '';
-                    final time =
-                        _formatTime(data['createdAt'] as Timestamp?);
-                    final isMine = senderId == myUid;
-                    final showName = !isMine && _showSenderName(docs, index);
-                    final senderColor = _senderColor(senderId);
-
-                    final nextIsSame = index < docs.length - 1 &&
-                        docs[index + 1].data()['senderId'] == senderId;
-
-                    return Padding(
-                      padding: EdgeInsets.only(
-                        bottom: nextIsSame ? 3 : 10,
-                        left: isMine ? 60 : 0,
-                        right: isMine ? 0 : 60,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: isMine
-                            ? CrossAxisAlignment.end
-                            : CrossAxisAlignment.start,
-                        children: [
-                          // Sender name
-                          if (showName)
-                            Padding(
-                              padding:
-                                  const EdgeInsets.only(left: 4, bottom: 4),
-                              child: Text(
-                                senderName,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: senderColor,
-                                  letterSpacing: 0.3,
-                                ),
-                              ),
-                            ),
-
-                          // Bubble
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 10,
-                            ),
-                            decoration: BoxDecoration(
-                              gradient: isMine
-                                  ? const LinearGradient(
-                                      colors: [
-                                        Color(0xFFE8426A),
-                                        Color(0xFFB5195E),
-                                      ],
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    )
-                                  : null,
-                              color: isMine ? null : AppTheme.surface,
-                              borderRadius: BorderRadius.only(
-                                topLeft: const Radius.circular(18),
-                                topRight: const Radius.circular(18),
-                                bottomLeft:
-                                    Radius.circular(isMine ? 18 : 4),
-                                bottomRight:
-                                    Radius.circular(isMine ? 4 : 18),
-                              ),
-                              border: isMine
-                                  ? null
-                                  : Border.all(
-                                      color: const Color(0xFF2A2A45),
-                                    ),
-                              boxShadow: isMine
-                                  ? [
-                                      BoxShadow(
-                                        color: AppTheme.rose
-                                            .withOpacity(0.2),
-                                        blurRadius: 10,
-                                        offset: const Offset(0, 3),
-                                      ),
-                                    ]
-                                  : null,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  text,
-                                  style: const TextStyle(
-                                    fontSize: 15,
-                                    color: Colors.white,
-                                    height: 1.4,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  time,
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    color: isMine
-                                        ? Colors.white.withOpacity(0.55)
-                                        : AppTheme.textMuted,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-
-          // Input bar
-          Container(
-            decoration: BoxDecoration(
-              color: AppTheme.background,
-              border: Border(
-                top: BorderSide(
-                  color: const Color(0xFF2A2A45).withOpacity(0.6),
+  Widget _inputBar(String title, String place) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: VennColors.cream,
+        border: Border(top: BorderSide(color: VennColors.border)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              GestureDetector(
+                onTap: () => _openIcebreakers(title, place),
+                child: Container(
+                  width: 46,
+                  height: 46,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: VennColors.sunTint,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: const Text('💡', style: TextStyle(fontSize: 20)),
                 ),
               ),
-            ),
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: Container(
-                        constraints: const BoxConstraints(maxHeight: 120),
-                        decoration: BoxDecoration(
-                          color: AppTheme.surface,
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(
-                            color: _hasText
-                                ? AppTheme.gold.withOpacity(0.3)
-                                : const Color(0xFF2A2A45),
-                          ),
-                        ),
-                        child: TextField(
-                          controller: _messageController,
-                          maxLines: null,
-                          textCapitalization: TextCapitalization.sentences,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 15,
-                          ),
-                          decoration: const InputDecoration(
-                            hintText: 'Message group...',
-                            hintStyle: TextStyle(
-                              color: AppTheme.textMuted,
-                              fontSize: 15,
-                            ),
-                            border: InputBorder.none,
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 18,
-                              vertical: 12,
-                            ),
-                          ),
-                          onSubmitted: (_) => _send(),
-                        ),
-                      ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Container(
+                  constraints: const BoxConstraints(maxHeight: 120),
+                  decoration: BoxDecoration(
+                    color: VennColors.surface,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: _hasText
+                          ? VennColors.orange.withOpacity(0.5)
+                          : VennColors.border,
                     ),
-
-                    const SizedBox(width: 10),
-
-                    GestureDetector(
-                      onTap: _hasText && !_sending ? _send : null,
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        width: 46,
-                        height: 46,
-                        decoration: BoxDecoration(
-                          gradient: _hasText
-                              ? const LinearGradient(
-                                  colors: [
-                                    AppTheme.gold,
-                                    Color(0xFFB8860B),
-                                  ],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                )
-                              : null,
-                          color: _hasText ? null : const Color(0xFF2A2A45),
-                          borderRadius: BorderRadius.circular(14),
-                          boxShadow: _hasText
-                              ? [
-                                  BoxShadow(
-                                    color: AppTheme.gold.withOpacity(0.4),
-                                    blurRadius: 12,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ]
-                              : null,
-                        ),
-                        child: Icon(
-                          Icons.arrow_upward_rounded,
-                          color: _hasText ? Colors.black87 : AppTheme.textMuted,
-                          size: 20,
-                        ),
-                      ),
+                  ),
+                  child: TextField(
+                    controller: _messageController,
+                    maxLines: null,
+                    textCapitalization: TextCapitalization.sentences,
+                    style: VennType.body(size: 15),
+                    decoration: InputDecoration(
+                      hintText: 'Message the group…',
+                      hintStyle:
+                          VennType.body(size: 15, color: VennColors.textDim),
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
                     ),
-                  ],
+                    onSubmitted: (_) => _send(),
+                  ),
                 ),
               ),
-            ),
+              const SizedBox(width: 8),
+              GestureDetector(
+                onTap: _hasText && !_sending ? _send : null,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: _hasText ? VennColors.orange : VennColors.surfaceUp,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Icon(
+                    Icons.arrow_upward_rounded,
+                    color: _hasText ? VennColors.onAccent : VennColors.textDim,
+                    size: 22,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      );
-        },
+        ),
       ),
     );
   }
 }
 
-// ── Group rating sheet ────────────────────────────────────────────────────────
+// ── Pieces ───────────────────────────────────────────────────────────────────
+
+class _Header extends StatelessWidget {
+  final String title;
+  final String emoji;
+  final String subtitle;
+  final VoidCallback onBack;
+  final VoidCallback onInfo;
+  final VoidCallback? onLeave;
+
+  const _Header({
+    required this.title,
+    required this.emoji,
+    required this.subtitle,
+    required this.onBack,
+    required this.onInfo,
+    required this.onLeave,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: VennColors.cream,
+        border: Border(bottom: BorderSide(color: VennColors.border)),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(6, 6, 6, 10),
+          child: Row(
+            children: [
+              IconButton(
+                onPressed: onBack,
+                icon: const Icon(Icons.arrow_back_rounded),
+              ),
+              Expanded(
+                child: GestureDetector(
+                  onTap: onInfo,
+                  behavior: HitTestBehavior.opaque,
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: VennColors.orangeTint,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child:
+                            Text(emoji, style: const TextStyle(fontSize: 22)),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: VennType.display(size: 17),
+                            ),
+                            Text(
+                              subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: VennType.body(
+                                  size: 12.5, color: VennColors.textMuted),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (onLeave != null)
+                PopupMenuButton<String>(
+                  icon: const Icon(Icons.more_horiz_rounded),
+                  color: VennColors.surface,
+                  onSelected: (v) {
+                    if (v == 'info') onInfo();
+                    if (v == 'leave') onLeave!();
+                  },
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(value: 'info', child: Text('Plan details')),
+                    PopupMenuItem(value: 'leave', child: Text('Leave plan')),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MeetBanner extends StatelessWidget {
+  final bool closed;
+  final String place;
+  final String? when;
+
+  const _MeetBanner({
+    required this.closed,
+    required this.place,
+    required this.when,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final text = closed
+        ? 'This plan is over. The chat is closed — hope it was a good one.'
+        : [
+            if (place.isNotEmpty) 'Meet at $place',
+            if (when != null) when!,
+          ].join(' · ');
+    if (text.isEmpty) return const SizedBox.shrink();
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: closed ? VennColors.surfaceUp : VennColors.skyTint,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Text(closed ? '🌙' : '📍', style: const TextStyle(fontSize: 16)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              closed ? text : '$text\nChat closes a day after the plan.',
+              style: VennType.body(
+                size: 13,
+                height: 1.35,
+                weight: FontWeight.w600,
+                color: closed ? VennColors.textSecondary : VennColors.blueDeep,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _JoinGate extends StatelessWidget {
+  final String title;
+  final String emoji;
+  final String place;
+  final String? when;
+  final bool full;
+  final bool closed;
+  final bool joining;
+  final VoidCallback onJoin;
+
+  const _JoinGate({
+    required this.title,
+    required this.emoji,
+    required this.place,
+    required this.when,
+    required this.full,
+    required this.closed,
+    required this.joining,
+    required this.onJoin,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final canJoin = !full && !closed;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 84,
+              height: 84,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: VennColors.orangeTint,
+                borderRadius: BorderRadius.circular(26),
+              ),
+              child: Text(emoji, style: const TextStyle(fontSize: 40)),
+            ),
+            const SizedBox(height: 16),
+            Text(title,
+                textAlign: TextAlign.center,
+                style: VennType.display(size: 26, height: 1.1)),
+            const SizedBox(height: 8),
+            Text(
+              [if (when != null) when!, if (place.isNotEmpty) place]
+                  .join(' · '),
+              textAlign: TextAlign.center,
+              style: VennType.body(size: 15, color: VennColors.textSecondary),
+            ),
+            const SizedBox(height: 22),
+            SizedBox(
+              width: double.infinity,
+              height: 54,
+              child: ElevatedButton(
+                onPressed: canJoin && !joining ? onJoin : null,
+                style: ElevatedButton.styleFrom(
+                  disabledBackgroundColor: VennColors.surfaceHigh,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18)),
+                ),
+                child: Text(
+                  closed
+                      ? 'This plan is over'
+                      : full
+                          ? 'This plan is full'
+                          : joining
+                              ? 'Joining…'
+                              : "I'm in",
+                  style: VennType.body(
+                    size: 16,
+                    weight: FontWeight.w700,
+                    color:
+                        canJoin ? VennColors.onAccent : VennColors.textMuted,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'Join to see the chat and say hi to the group.',
+              style: VennType.body(size: 13, color: VennColors.textMuted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ClosedBar extends StatelessWidget {
+  final VoidCallback onRate;
+
+  const _ClosedBar({required this.onRate});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: VennColors.cream,
+        border: Border(top: BorderSide(color: VennColors.border)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: SizedBox(
+            width: double.infinity,
+            height: 52,
+            child: ElevatedButton(
+              onPressed: onRate,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: VennColors.ink,
+                foregroundColor: VennColors.cream,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18)),
+              ),
+              child: Text(
+                'Leave vibe tags for the people you met',
+                style: VennType.body(
+                    size: 15, weight: FontWeight.w700, color: VennColors.cream),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Vibe tags for the people you met ──────────────────────────────────────────
 
 class _GroupRatingSheet extends StatefulWidget {
   final List<Map<String, dynamic>> contributors;
@@ -853,7 +783,7 @@ class _GroupRatingSheetState extends State<_GroupRatingSheet> {
       setState(() => _currentIndex++);
     } else {
       setState(() => _done = true);
-      Future.delayed(const Duration(milliseconds: 800), () {
+      Future.delayed(const Duration(milliseconds: 900), () {
         if (mounted) Navigator.of(context).pop();
       });
     }
@@ -861,39 +791,24 @@ class _GroupRatingSheetState extends State<_GroupRatingSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final bottom = MediaQuery.of(context).padding.bottom;
     if (_done) {
       return Container(
         decoration: const BoxDecoration(
-          color: Color(0xFF0D1B2A),
+          color: VennColors.cream,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
-        padding: const EdgeInsets.all(40),
+        padding: EdgeInsets.fromLTRB(40, 40, 40, 40 + bottom),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ShaderMask(
-              shaderCallback: (bounds) => const LinearGradient(
-                colors: [Color(0xFF06D6A0), Color(0xFF4CC9F0)],
-              ).createShader(bounds),
-              child: const Icon(
-                Icons.check_circle_rounded,
-                size: 56,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(height: 16),
+            const Text('🧡', style: TextStyle(fontSize: 48)),
+            const SizedBox(height: 12),
+            Text('Thanks!', style: VennType.display(size: 26)),
+            const SizedBox(height: 6),
             Text(
-              'Ratings submitted!',
-              style: GoogleFonts.cormorantGaramond(
-                fontSize: 24,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Thanks for rating your group members.',
-              style: TextStyle(color: AppTheme.textMuted, fontSize: 14),
+              'Tags help people find good company.',
+              style: VennType.body(size: 14, color: VennColors.textMuted),
             ),
           ],
         ),
@@ -903,158 +818,75 @@ class _GroupRatingSheetState extends State<_GroupRatingSheet> {
     final contributor = widget.contributors[_currentIndex];
     final uid = contributor['uid'].toString();
     final name = contributor['name'].toString();
-    final msgCount =
-        (contributor['messageCount'] as num?)?.toInt() ?? 0;
 
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xFF0D1B2A),
+        color: VennColors.cream,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      padding: EdgeInsets.fromLTRB(
-        24,
-        20,
-        24,
-        MediaQuery.of(context).viewInsets.bottom + 32,
-      ),
+      padding: EdgeInsets.fromLTRB(24, 14, 24, 28 + bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: const Color(0xFF1E3A50),
-                borderRadius: BorderRadius.circular(2),
-              ),
+          Container(
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: VennColors.borderLight,
+              borderRadius: BorderRadius.circular(2),
             ),
           ),
-
           const SizedBox(height: 16),
-
           Row(
             children: [
-              Text(
-                'Rate group members',
-                style: GoogleFonts.cormorantGaramond(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
-              ),
+              Text('How was it?', style: VennType.display(size: 24)),
               const Spacer(),
               Text(
                 '${_currentIndex + 1}/${widget.contributors.length}',
-                style: const TextStyle(
-                  color: AppTheme.textMuted,
-                  fontSize: 13,
-                ),
+                style: VennType.body(size: 13, color: VennColors.textMuted),
               ),
             ],
           ),
-
           const SizedBox(height: 16),
-
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppTheme.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFF1E3A50)),
+              color: VennColors.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: VennColors.border),
             ),
             child: Row(
               children: [
                 VennAvatar(name: name, size: 44),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Text(
-                        '$msgCount messages in this group',
-                        style: const TextStyle(
-                          color: AppTheme.textMuted,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
+                  child: Text(name,
+                      style: VennType.body(size: 16, weight: FontWeight.w700)),
                 ),
               ],
             ),
           ),
-
-          const SizedBox(height: 20),
-
-          GestureDetector(
-            onTap: () {
-              RateUserSheet.show(
-                context,
-                targetUid: uid,
-                targetName: name,
-                ratingContext: 'group',
-              ).then((_) => _next());
-            },
-            child: Container(
-              width: double.infinity,
-              height: 50,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF06D6A0), Color(0xFF4CC9F0)],
-                ),
-                borderRadius: BorderRadius.circular(14),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTheme.green.withOpacity(0.3),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Center(
-                child: Text(
-                  'Rate $name',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 15,
-                  ),
-                ),
-              ),
+          const SizedBox(height: 18),
+          SizedBox(
+            width: double.infinity,
+            height: 52,
+            child: ElevatedButton(
+              onPressed: () {
+                RateUserSheet.show(
+                  context,
+                  targetUid: uid,
+                  targetName: name,
+                  ratingContext: 'group',
+                ).then((_) => _next());
+              },
+              child: Text('Tag ${name.split(' ').first}'),
             ),
           ),
-
-          const SizedBox(height: 10),
-
-          GestureDetector(
-            onTap: _next,
-            child: Container(
-              width: double.infinity,
-              height: 46,
-              decoration: BoxDecoration(
-                color: AppTheme.surface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFF1E3A50)),
-              ),
-              child: const Center(
-                child: Text(
-                  'Skip',
-                  style: TextStyle(
-                    color: AppTheme.textMuted,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: _next,
+            style: TextButton.styleFrom(foregroundColor: VennColors.textMuted),
+            child: const Text('Skip'),
           ),
         ],
       ),

@@ -192,6 +192,10 @@ class GroupService {
     DateTime? eventStartAt,
     double? lat,
     double? lng,
+    // ── Plan fields (v2: "plans, not profiles") ──
+    int? maxMembers,
+    String? placeName,
+    bool isPlan = false,
   }) async {
     final ref = await _firestore.collection('groups').add({
       'name': name,
@@ -221,6 +225,9 @@ class GroupService {
         'eventStartAt': Timestamp.fromDate(eventStartAt),
       if (lat != null) 'lat': lat,
       if (lng != null) 'lng': lng,
+      if (maxMembers != null) 'maxMembers': maxMembers,
+      if (placeName != null) 'placeName': placeName,
+      if (isPlan) 'isPlan': true,
 
       'createdAt': FieldValue.serverTimestamp(),
       'expiresAt': Timestamp.fromDate(
@@ -247,6 +254,131 @@ class GroupService {
       'memberNames.$_myUid': _myName,
     });
     return true;
+  }
+
+  // ── Plans ──────────────────────────────────────────────────────────────────
+
+  /// Creates a plan: a small, time-boxed meetup. The chat closes 24 hours
+  /// after the plan starts (that's what `expiresAt` controls everywhere).
+  Future<String> createPlan({
+    required String title,
+    required String note,
+    required String categoryId,
+    required DateTime startsAt,
+    required int maxMembers,
+    required String placeName,
+    String? city,
+    double? lat,
+    double? lng,
+  }) {
+    final category = intentCategoryById(categoryId);
+    final hoursUntilClose =
+        startsAt.add(const Duration(hours: 24)).difference(DateTime.now()).inMinutes / 60;
+    return createGroup(
+      name: title,
+      description: note,
+      activityType: category?.label ?? 'Plan',
+      activityEmoji: category?.emoji ?? '✨',
+      groupType: GroupType.open,
+      minRating: 0,
+      approvalRequired: false,
+      expiryHours: hoursUntilClose.ceil().clamp(1, 24 * 15),
+      categoryId: categoryId,
+      intent: title,
+      city: city,
+      eventStartAt: startsAt,
+      lat: lat,
+      lng: lng,
+      maxMembers: maxMembers,
+      placeName: placeName,
+      isPlan: true,
+    );
+  }
+
+  /// Upcoming open plans/groups, soonest first. Uses a single-field query
+  /// (no composite index needed); filtering happens client-side.
+  Stream<List<DocumentSnapshot<Map<String, dynamic>>>> streamPlans({
+    String? categoryId,
+    int limit = 100,
+  }) {
+    return _firestore
+        .collection('groups')
+        .where('expiresAt', isGreaterThan: Timestamp.now())
+        .orderBy('expiresAt')
+        .limit(limit)
+        .snapshots()
+        .map((snap) {
+      final docs = snap.docs.where((d) {
+        final data = d.data();
+        final type = data['groupType'] as String? ?? 'open';
+        if (type == 'private') return false;
+        if (categoryId != null && data['categoryId'] != categoryId) {
+          return false;
+        }
+        return true;
+      }).toList();
+      docs.sort((a, b) => planStart(a.data()).compareTo(planStart(b.data())));
+      return docs;
+    });
+  }
+
+  /// Plans/groups I'm in that are still open, soonest first. Only uses an
+  /// array-contains filter so it needs no composite index.
+  Stream<List<DocumentSnapshot<Map<String, dynamic>>>> streamMyPlans() {
+    return _firestore
+        .collection('groups')
+        .where('memberIds', arrayContains: _myUid)
+        .snapshots()
+        .map((snap) {
+      final now = DateTime.now();
+      final docs = snap.docs.where((d) {
+        final exp = d.data()['expiresAt'];
+        return exp is Timestamp && exp.toDate().isAfter(now);
+      }).toList();
+      docs.sort((a, b) => planStart(a.data()).compareTo(planStart(b.data())));
+      return docs;
+    });
+  }
+
+  /// When a plan happens. Older groups without a start time fall back to
+  /// their creation time so they still sort sensibly.
+  static DateTime planStart(Map<String, dynamic> data) {
+    final start = data['eventStartAt'];
+    if (start is Timestamp) return start.toDate();
+    final created = data['createdAt'];
+    if (created is Timestamp) return created.toDate();
+    return DateTime.now();
+  }
+
+  static int memberCount(Map<String, dynamic> data) =>
+      (data['memberIds'] as List?)?.length ?? 0;
+
+  static int? maxMembersOf(Map<String, dynamic> data) =>
+      (data['maxMembers'] as num?)?.toInt();
+
+  static bool isFull(Map<String, dynamic> data) {
+    final max = maxMembersOf(data);
+    return max != null && memberCount(data) >= max;
+  }
+
+  /// Joins a plan if there is still room. Runs in a transaction so two
+  /// people can't take the last spot at the same time.
+  Future<GroupJoinResult> joinPlan(String groupId) async {
+    if (_myUid.isEmpty) return GroupJoinResult.notLoggedIn;
+    final ref = _firestore.collection('groups').doc(groupId);
+    return _firestore.runTransaction((tx) async {
+      final snap = await tx.get(ref);
+      final data = snap.data();
+      if (data == null) return GroupJoinResult.full;
+      final members = List<String>.from(data['memberIds'] ?? []);
+      if (members.contains(_myUid)) return GroupJoinResult.alreadyMember;
+      if (isFull(data)) return GroupJoinResult.full;
+      tx.update(ref, {
+        'memberIds': FieldValue.arrayUnion([_myUid]),
+        'memberNames.$_myUid': _myName,
+      });
+      return GroupJoinResult.canJoin;
+    });
   }
 
   // ── Request to join ────────────────────────────────────────────────────────
@@ -556,6 +688,7 @@ enum GroupJoinResult {
   ratingTooLow,
   requiresApproval,
   notLoggedIn,
+  full,
 }
 
 extension GroupJoinResultExtension on GroupJoinResult {
@@ -573,6 +706,8 @@ extension GroupJoinResultExtension on GroupJoinResult {
         return 'This group requires approval to join';
       case GroupJoinResult.notLoggedIn:
         return 'You need to be logged in';
+      case GroupJoinResult.full:
+        return 'This plan is full';
     }
   }
 }

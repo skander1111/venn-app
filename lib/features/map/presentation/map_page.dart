@@ -234,7 +234,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
       isScrollControlled: true,
       builder: (_) => Container(
         decoration: const BoxDecoration(
-          color: Colors.white,
+          color: VennColors.textPrimary,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
         padding: const EdgeInsets.all(24),
@@ -260,10 +260,10 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
             const SizedBox(height: 14),
             Text(
               user['name'].toString(),
-              style: GoogleFonts.cormorantGaramond(
+              style: GoogleFonts.bricolageGrotesque(
                 fontSize: 28,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF1A1A2E),
+                color: VennColors.surface,
               ),
             ),
             if ((user['reputationScore'] as double) > 0) ...[
@@ -271,12 +271,12 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.star_rounded, color: Color(0xFFF4C430), size: 18),
+                  const Icon(Icons.star_rounded, color: VennColors.sun, size: 18),
                   const SizedBox(width: 4),
                   Text(
                     (user['reputationScore'] as double).toStringAsFixed(1),
                     style: const TextStyle(
-                      color: Color(0xFFF4C430),
+                      color: VennColors.sun,
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                     ),
@@ -290,18 +290,18 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
               decoration: BoxDecoration(
                 color: const Color(0xFFF0FDF4),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFF86EFAC)),
+                border: Border.all(color: VennColors.leaf),
               ),
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.location_searching_rounded,
-                      color: Color(0xFF16A34A), size: 13),
+                      color: VennColors.leaf, size: 13),
                   SizedBox(width: 6),
                   Text(
                     'Approximate area only',
                     style: TextStyle(
-                      color: Color(0xFF16A34A),
+                      color: VennColors.leaf,
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                     ),
@@ -325,12 +325,12 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                 height: 50,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFFFFFC00), Color(0xFFFFD700)],
+                    colors: [VennColors.sun, VennColors.sun],
                   ),
                   borderRadius: BorderRadius.circular(14),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFFFC00).withOpacity(0.4),
+                      color: VennColors.sun.withOpacity(0.4),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
@@ -340,7 +340,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                   child: Text(
                     'View Profile',
                     style: TextStyle(
-                      color: Color(0xFF1A1A00),
+                      color: VennColors.sunTint,
                       fontWeight: FontWeight.w700,
                       fontSize: 15,
                     ),
@@ -386,7 +386,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
     final activePlaces = _activePlaces;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: VennColors.textPrimary,
       body: Stack(
         children: [
           // ── Map ──────────────────────────────────────────────────────
@@ -442,11 +442,11 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                       child: Container(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: const Color(0xFF3B82F6),
-                          border: Border.all(color: Colors.white, width: 3),
+                          color: VennColors.sky,
+                          border: Border.all(color: VennColors.onAccent, width: 3),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF3B82F6).withOpacity(0.5),
+                              color: VennColors.sky.withOpacity(0.5),
                               blurRadius: 12,
                               spreadRadius: 3,
                             ),
@@ -575,7 +575,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: VennColors.textPrimary,
                         borderRadius: BorderRadius.circular(20),
                         boxShadow: [
                           BoxShadow(
@@ -615,7 +615,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFFFC00),
+                                color: VennColors.sun,
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
@@ -623,7 +623,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                                 style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF1A1A00),
+                                  color: VennColors.sunTint,
                                 ),
                               ),
                             ),
@@ -641,7 +641,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                         height: 36,
                         margin: const EdgeInsets.only(right: 8),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: VennColors.textPrimary,
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
@@ -654,7 +654,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                           padding: EdgeInsets.all(9),
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Color(0xFF3B82F6),
+                            color: VennColors.sky,
                           ),
                         ),
                       ),
@@ -674,11 +674,11 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFFC00),
+                          color: VennColors.sun,
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFFFFC00).withOpacity(0.5),
+                              color: VennColors.sun.withOpacity(0.5),
                               blurRadius: 10,
                               offset: const Offset(0, 3),
                             ),
@@ -686,7 +686,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                         ),
                         child: const Icon(
                           Icons.add_location_alt_rounded,
-                          color: Color(0xFF1A1A00),
+                          color: VennColors.sunTint,
                           size: 22,
                         ),
                       ),
@@ -725,8 +725,8 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                           horizontal: 14, vertical: 7),
                       decoration: BoxDecoration(
                         color: selected
-                            ? const Color(0xFF1A1A2E)
-                            : Colors.white,
+                            ? VennColors.surface
+                            : VennColors.textPrimary,
                         borderRadius: BorderRadius.circular(20),
                         boxShadow: [
                           BoxShadow(
@@ -750,8 +750,8 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                             style: TextStyle(
                               fontSize: 12,
                               color: selected
-                                  ? Colors.white
-                                  : const Color(0xFF4B5563),
+                                  ? VennColors.textPrimary
+                                  : VennColors.textMuted,
                               fontWeight: selected
                                   ? FontWeight.w700
                                   : FontWeight.w500,
@@ -876,7 +876,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: VennColors.textPrimary,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
@@ -888,7 +888,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                 ),
                 child: const Icon(
                   Icons.my_location_rounded,
-                  color: Color(0xFF3B82F6),
+                  color: VennColors.sky,
                   size: 22,
                 ),
               ),
@@ -928,7 +928,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                 ),
                 child: const Icon(
                   Icons.view_in_ar_rounded,
-                  color: Colors.white,
+                  color: VennColors.textPrimary,
                   size: 22,
                 ),
               ),
@@ -958,8 +958,8 @@ class _SnapStyleUserMarker extends StatelessWidget {
           height: 52,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Colors.white,
-            border: Border.all(color: const Color(0xFFFFFC00), width: 3),
+            color: VennColors.textPrimary,
+            border: Border.all(color: VennColors.sun, width: 3),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(0.2),
@@ -975,7 +975,7 @@ class _SnapStyleUserMarker extends StatelessWidget {
         // Snap-style pointer triangle
         CustomPaint(
           size: const Size(12, 7),
-          painter: _TrianglePainter(color: const Color(0xFFFFFC00)),
+          painter: _TrianglePainter(color: VennColors.sun),
         ),
       ],
     );
@@ -1025,7 +1025,7 @@ class _SnapToggle extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
-          color: active ? const Color(0xFF1A1A2E) : Colors.white,
+          color: active ? VennColors.surface : VennColors.textPrimary,
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
@@ -1045,7 +1045,7 @@ class _SnapToggle extends StatelessWidget {
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
-                color: active ? Colors.white : const Color(0xFF4B5563),
+                color: active ? VennColors.textPrimary : VennColors.textMuted,
               ),
             ),
             if (count > 0) ...[
@@ -1056,8 +1056,8 @@ class _SnapToggle extends StatelessWidget {
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
                   color: active
-                      ? const Color(0xFFFFFC00)
-                      : const Color(0xFF3B82F6),
+                      ? VennColors.sun
+                      : VennColors.sky,
                 ),
               ),
             ],
@@ -1088,7 +1088,7 @@ class _StatPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: highlight ? const Color(0xFF1A1A2E) : Colors.white,
+        color: highlight ? VennColors.surface : VennColors.textPrimary,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
@@ -1108,7 +1108,7 @@ class _StatPill extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: highlight ? Colors.white : const Color(0xFF1A1A2E),
+              color: highlight ? VennColors.textPrimary : VennColors.surface,
             ),
           ),
         ],
@@ -1140,7 +1140,7 @@ class _IntentChipMini extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: selected ? VennColors.gold : Colors.white,
+          color: selected ? VennColors.gold : VennColors.textPrimary,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
@@ -1159,7 +1159,7 @@ class _IntentChipMini extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 11,
-                color: selected ? Colors.white : const Color(0xFF4B5563),
+                color: selected ? VennColors.textPrimary : VennColors.textMuted,
                 fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
               ),
             ),
@@ -1285,7 +1285,7 @@ class _IntentionMarker extends StatelessWidget {
                 child: Text(
                   '${pin.memberCount}',
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: VennColors.textPrimary,
                     fontSize: 9,
                     fontWeight: FontWeight.w800,
                     height: 1.1,

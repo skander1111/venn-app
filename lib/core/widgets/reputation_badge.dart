@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/venn_colors.dart';
 import '../theme/app_theme.dart';
 
 class ReputationBadge extends StatelessWidget {
@@ -14,8 +15,8 @@ class ReputationBadge extends StatelessWidget {
   });
 
   Color _scoreColor() {
-    if (score >= 4.5) return const Color(0xFF4ADE80);
-    if (score >= 3.5) return const Color(0xFFD4A853);
+    if (score >= 4.5) return VennColors.leaf;
+    if (score >= 3.5) return VennColors.sun;
     if (score >= 2.5) return Colors.orange;
     if (score > 0) return Colors.redAccent;
     return AppTheme.textMuted;
@@ -29,7 +30,7 @@ class ReputationBadge extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppTheme.surface,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFF2A2A45)),
+          border: Border.all(color: VennColors.border),
         ),
         child: const Text(
           'No ratings yet',

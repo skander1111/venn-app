@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/venn_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/block_service.dart';
@@ -99,7 +100,7 @@ class _BlockReportSheetState extends State<BlockReportSheet> {
       backgroundColor: Colors.transparent,
       builder: (_) => Container(
         decoration: const BoxDecoration(
-          color: Color(0xFF0F0F1C),
+          color: VennColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         padding: const EdgeInsets.fromLTRB(24, 20, 24, 40),
@@ -112,7 +113,7 @@ class _BlockReportSheetState extends State<BlockReportSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2A2A45),
+                  color: VennColors.border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -120,10 +121,10 @@ class _BlockReportSheetState extends State<BlockReportSheet> {
             const SizedBox(height: 20),
             Text(
               'Report reason',
-              style: GoogleFonts.cormorantGaramond(
+              style: GoogleFonts.bricolageGrotesque(
                 fontSize: 24,
                 fontWeight: FontWeight.w600,
-                color: Colors.white,
+                color: VennColors.textPrimary,
               ),
             ),
             const SizedBox(height: 16),
@@ -141,12 +142,12 @@ class _BlockReportSheetState extends State<BlockReportSheet> {
                   decoration: BoxDecoration(
                     color: AppTheme.surface,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF2A2A45)),
+                    border: Border.all(color: VennColors.border),
                   ),
                   child: Text(
                     reason,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: VennColors.textPrimary,
                       fontSize: 14,
                     ),
                   ),
@@ -163,7 +164,7 @@ class _BlockReportSheetState extends State<BlockReportSheet> {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xFF0F0F1C),
+        color: VennColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 40),
@@ -176,7 +177,7 @@ class _BlockReportSheetState extends State<BlockReportSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: const Color(0xFF2A2A45),
+                color: VennColors.border,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -186,10 +187,10 @@ class _BlockReportSheetState extends State<BlockReportSheet> {
 
           Text(
             widget.targetName,
-            style: GoogleFonts.cormorantGaramond(
+            style: GoogleFonts.bricolageGrotesque(
               fontSize: 24,
               fontWeight: FontWeight.w600,
-              color: Colors.white,
+              color: VennColors.textPrimary,
             ),
           ),
 
@@ -245,19 +246,19 @@ class _BlockReportSheetState extends State<BlockReportSheet> {
                   color: AppTheme.surface,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: const Color(0xFFD4A853).withOpacity(0.4),
+                    color: VennColors.sun.withOpacity(0.4),
                   ),
                 ),
                 child: const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(Icons.flag_rounded,
-                        color: Color(0xFFD4A853), size: 20),
+                        color: VennColors.sun, size: 20),
                     SizedBox(width: 10),
                     Text(
                       'Report user',
                       style: TextStyle(
-                        color: Color(0xFFD4A853),
+                        color: VennColors.sun,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
@@ -278,7 +279,7 @@ class _BlockReportSheetState extends State<BlockReportSheet> {
                 decoration: BoxDecoration(
                   color: AppTheme.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFF2A2A45)),
+                  border: Border.all(color: VennColors.border),
                 ),
                 child: const Center(
                   child: Text(

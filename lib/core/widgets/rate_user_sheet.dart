@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/venn_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/rating_service.dart';
@@ -102,7 +103,7 @@ class _RateUserSheetState extends State<RateUserSheet> {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xFF0D1B2A),
+        color: VennColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       padding: EdgeInsets.fromLTRB(
@@ -138,21 +139,21 @@ class _RateUserSheetState extends State<RateUserSheet> {
         const SizedBox(height: 20),
         ShaderMask(
           shaderCallback: (bounds) => const LinearGradient(
-            colors: [Color(0xFF06D6A0), Color(0xFF4CC9F0)],
+            colors: [VennColors.green, VennColors.sky],
           ).createShader(bounds),
           child: const Icon(
             Icons.check_circle_rounded,
             size: 64,
-            color: Colors.white,
+            color: VennColors.onAccent,
           ),
         ),
         const SizedBox(height: 16),
         Text(
           'Rating submitted!',
-          style: GoogleFonts.cormorantGaramond(
+          style: GoogleFonts.bricolageGrotesque(
             fontSize: 26,
             fontWeight: FontWeight.w600,
-            color: Colors.white,
+            color: VennColors.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
@@ -179,7 +180,7 @@ class _RateUserSheetState extends State<RateUserSheet> {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: const Color(0xFF1E3A50),
+              color: VennColors.border,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -194,10 +195,10 @@ class _RateUserSheetState extends State<RateUserSheet> {
             Expanded(
               child: Text(
                 'Rate ${widget.targetName}',
-                style: GoogleFonts.cormorantGaramond(
+                style: GoogleFonts.bricolageGrotesque(
                   fontSize: 22,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: VennColors.textPrimary,
                 ),
               ),
             ),
@@ -212,7 +213,7 @@ class _RateUserSheetState extends State<RateUserSheet> {
           decoration: BoxDecoration(
             color: AppTheme.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFF1E3A50)),
+            border: Border.all(color: VennColors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -225,7 +226,7 @@ class _RateUserSheetState extends State<RateUserSheet> {
                   Text(
                     'Not yet available',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: VennColors.textPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -264,7 +265,7 @@ class _RateUserSheetState extends State<RateUserSheet> {
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(
                     value: e.progress,
-                    backgroundColor: const Color(0xFF1E3A50),
+                    backgroundColor: VennColors.border,
                     valueColor:
                         const AlwaysStoppedAnimation(AppTheme.green),
                     minHeight: 6,
@@ -323,7 +324,7 @@ class _RateUserSheetState extends State<RateUserSheet> {
             decoration: BoxDecoration(
               color: AppTheme.surface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFF1E3A50)),
+              border: Border.all(color: VennColors.border),
             ),
             child: const Center(
               child: Text(
@@ -353,7 +354,7 @@ class _RateUserSheetState extends State<RateUserSheet> {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: const Color(0xFF1E3A50),
+              color: VennColors.border,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -370,10 +371,10 @@ class _RateUserSheetState extends State<RateUserSheet> {
               children: [
                 Text(
                   'Rate ${widget.targetName}',
-                  style: GoogleFonts.cormorantGaramond(
+                  style: GoogleFonts.bricolageGrotesque(
                     fontSize: 24,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: VennColors.textPrimary,
                   ),
                 ),
                 const Text(
@@ -410,7 +411,7 @@ class _RateUserSheetState extends State<RateUserSheet> {
                           ? Icons.star_rounded
                           : Icons.star_outline_rounded,
                       color: starNum <= _stars
-                          ? const Color(0xFFF4C430)
+                          ? VennColors.sun
                           : AppTheme.textMuted,
                       size: starNum <= _stars ? 44 : 38,
                     ),
@@ -428,7 +429,7 @@ class _RateUserSheetState extends State<RateUserSheet> {
               _starLabel(_stars),
               style: TextStyle(
                 color: _stars >= 3
-                    ? const Color(0xFF4ADE80)
+                    ? VennColors.leaf
                     : Colors.redAccent,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -441,7 +442,7 @@ class _RateUserSheetState extends State<RateUserSheet> {
           Text(
             _stars >= 3 ? 'What was great?' : 'What went wrong?',
             style: const TextStyle(
-              color: Colors.white,
+              color: VennColors.textPrimary,
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
@@ -477,14 +478,14 @@ class _RateUserSheetState extends State<RateUserSheet> {
                     border: Border.all(
                       color: selected
                           ? AppTheme.green.withOpacity(0.6)
-                          : const Color(0xFF1E3A50),
+                          : VennColors.border,
                     ),
                   ),
                   child: Text(
                     tag,
                     style: TextStyle(
                       fontSize: 13,
-                      color: selected ? Colors.white : AppTheme.textMuted,
+                      color: selected ? VennColors.textPrimary : AppTheme.textMuted,
                       fontWeight: selected
                           ? FontWeight.w600
                           : FontWeight.normal,
@@ -504,7 +505,7 @@ class _RateUserSheetState extends State<RateUserSheet> {
               height: 52,
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF06D6A0), Color(0xFF4CC9F0)],
+                  colors: [VennColors.green, VennColors.sky],
                 ),
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
@@ -521,14 +522,14 @@ class _RateUserSheetState extends State<RateUserSheet> {
                         width: 22,
                         height: 22,
                         child: CircularProgressIndicator(
-                          color: Colors.white,
+                          color: VennColors.textPrimary,
                           strokeWidth: 2,
                         ),
                       )
                     : const Text(
                         'Submit Rating',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: VennColors.textPrimary,
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                         ),
@@ -583,7 +584,7 @@ class _UnlockItem extends StatelessWidget {
             text,
             style: TextStyle(
               fontSize: 13,
-              color: done ? Colors.white : AppTheme.textMuted,
+              color: done ? VennColors.textPrimary : AppTheme.textMuted,
               fontWeight: done ? FontWeight.w600 : FontWeight.normal,
             ),
           ),

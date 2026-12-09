@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import '../../../core/theme/venn_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../core/services/profile_service.dart';
@@ -82,10 +83,10 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
             children: [
               Text(
                 'Your profile',
-                style: GoogleFonts.cormorantGaramond(
+                style: GoogleFonts.bricolageGrotesque(
                   fontSize: 42,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: VennColors.textPrimary,
                   letterSpacing: -0.5,
                 ),
               ),
@@ -94,7 +95,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                 'Tell nearby people who you are.',
                 style: TextStyle(
                   fontSize: 15,
-                  color: Color(0xFF7A7A9D),
+                  color: VennColors.textMuted,
                 ),
               ),
 
@@ -111,9 +112,9 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                       height: 96,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: const Color(0xFF161628),
+                        color: VennColors.surface,
                         border: Border.all(
-                          color: const Color(0xFF2A2A45),
+                          color: VennColors.border,
                           width: 1.5,
                         ),
                         image: _photoFile != null
@@ -139,19 +140,19 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                         height: 30,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFFE8426A), Color(0xFF9B1D6A)],
+                            colors: [VennColors.orange, VennColors.orangeDeep],
                           ),
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFE8426A).withOpacity(0.4),
+                              color: VennColors.orange.withOpacity(0.4),
                               blurRadius: 10,
                             ),
                           ],
                         ),
                         child: const Icon(
                           Icons.add_rounded,
-                          color: Colors.white,
+                          color: VennColors.onAccent,
                           size: 18,
                         ),
                       ),
@@ -166,7 +167,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
               _label('Name'),
               TextField(
                 controller: _nameController,
-                style: const TextStyle(color: Colors.white, fontSize: 15),
+                style: const TextStyle(color: VennColors.textPrimary, fontSize: 15),
                 decoration: const InputDecoration(hintText: 'Your name'),
               ),
               const SizedBox(height: 18),
@@ -175,7 +176,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
               TextField(
                 controller: _ageController,
                 keyboardType: TextInputType.number,
-                style: const TextStyle(color: Colors.white, fontSize: 15),
+                style: const TextStyle(color: VennColors.textPrimary, fontSize: 15),
                 decoration: const InputDecoration(hintText: 'Your age'),
               ),
               const SizedBox(height: 18),
@@ -185,7 +186,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                 controller: _bioController,
                 maxLines: 3,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: VennColors.textPrimary,
                   fontSize: 15,
                   height: 1.5,
                 ),
@@ -220,13 +221,13 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                       ),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? const Color(0xFFE8426A).withOpacity(0.15)
-                            : const Color(0xFF161628),
+                            ? VennColors.orange.withOpacity(0.15)
+                            : VennColors.surface,
                         borderRadius: BorderRadius.circular(30),
                         border: Border.all(
                           color: isSelected
-                              ? const Color(0xFFE8426A)
-                              : const Color(0xFF2A2A45),
+                              ? VennColors.orange
+                              : VennColors.border,
                           width: 1.2,
                         ),
                       ),
@@ -238,8 +239,8 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                               ? FontWeight.w600
                               : FontWeight.w400,
                           color: isSelected
-                              ? const Color(0xFFFF6B8A)
-                              : const Color(0xFF7A7A9D),
+                              ? VennColors.orangeSoft
+                              : VennColors.textMuted,
                         ),
                       ),
                     ),
@@ -269,7 +270,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
         style: const TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF7A7A9D),
+          color: VennColors.textMuted,
           letterSpacing: 0.5,
         ),
       ),

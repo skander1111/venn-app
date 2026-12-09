@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/venn_colors.dart';
 enum UserIntent {
-  dating,
   friends,
   activity,
   networking,
@@ -11,7 +11,6 @@ enum UserIntent {
 extension UserIntentExtension on UserIntent {
   String get label {
     switch (this) {
-      case UserIntent.dating:     return 'Dating';
       case UserIntent.friends:    return 'Friends';
       case UserIntent.activity:   return 'Activity';
       case UserIntent.networking: return 'Networking';
@@ -21,7 +20,6 @@ extension UserIntentExtension on UserIntent {
 
   String get emoji {
     switch (this) {
-      case UserIntent.dating:     return '❤️';
       case UserIntent.friends:    return '👋';
       case UserIntent.activity:   return '🎯';
       case UserIntent.networking: return '🌐';
@@ -31,7 +29,6 @@ extension UserIntentExtension on UserIntent {
 
   String get intentName {
     switch (this) {
-      case UserIntent.dating:     return 'dating';
       case UserIntent.friends:    return 'friends';
       case UserIntent.activity:   return 'activity';
       case UserIntent.networking: return 'networking';
@@ -41,17 +38,15 @@ extension UserIntentExtension on UserIntent {
 
   Color get color {
     switch (this) {
-      case UserIntent.dating:     return const Color(0xFFE8426A);
-      case UserIntent.friends:    return const Color(0xFF06D6A0);
-      case UserIntent.activity:   return const Color(0xFFFF8C42);
-      case UserIntent.networking: return const Color(0xFF4CC9F0);
-      case UserIntent.chat:       return const Color(0xFF7B5CFF);
+      case UserIntent.friends:    return VennColors.green;
+      case UserIntent.activity:   return VennColors.orangeSoft;
+      case UserIntent.networking: return VennColors.sky;
+      case UserIntent.chat:       return VennColors.sky;
     }
   }
 
   String get description {
     switch (this) {
-      case UserIntent.dating:     return 'Looking for a romantic connection';
       case UserIntent.friends:    return 'Open to making new friends';
       case UserIntent.activity:   return 'Find a gym partner, study buddy, etc.';
       case UserIntent.networking: return 'Professional connections';
@@ -61,7 +56,7 @@ extension UserIntentExtension on UserIntent {
 
   static UserIntent fromString(String value) {
     switch (value) {
-      case 'dating':     return UserIntent.dating;
+      case 'dating':     return UserIntent.friends; // dating removed in v2
       case 'friends':    return UserIntent.friends;
       case 'activity':   return UserIntent.activity;
       case 'networking': return UserIntent.networking;

@@ -127,9 +127,9 @@ class _VennButtonState extends State<VennButton>
         return BoxDecoration(
           gradient: const LinearGradient(
             colors: [
-              Color(0xFFE5A800),
+              VennColors.goldDeep,
               VennColors.gold,
-              Color(0xFFFFE57F),
+              VennColors.goldSoft,
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -184,7 +184,7 @@ class _VennButtonState extends State<VennButton>
       case VennButtonStyle.ghost:
         return VennColors.textMuted;
       default:
-        return Colors.white;
+        return VennColors.textPrimary;
     }
   }
 

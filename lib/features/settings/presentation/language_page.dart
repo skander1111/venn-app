@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/venn_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/l10n/app_strings.dart';
@@ -69,16 +70,16 @@ class _LanguagePageState extends State<LanguagePage> {
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(
                       Icons.arrow_back_ios_rounded,
-                      color: Colors.white,
+                      color: VennColors.textPrimary,
                       size: 20,
                     ),
                   ),
                   Text(
                     s.chooseLanguage,
-                    style: GoogleFonts.cormorantGaramond(
+                    style: GoogleFonts.bricolageGrotesque(
                       fontSize: 28,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: VennColors.textPrimary,
                     ),
                   ),
                 ],
@@ -118,7 +119,7 @@ class _LanguagePageState extends State<LanguagePage> {
                         border: Border.all(
                           color: isSelected
                               ? AppTheme.green.withOpacity(0.5)
-                              : const Color(0xFF2A2A45),
+                              : VennColors.border,
                           width: isSelected ? 1.5 : 1,
                         ),
                       ),
@@ -137,8 +138,8 @@ class _LanguagePageState extends State<LanguagePage> {
                                   lang.name,
                                   style: TextStyle(
                                     color: isSelected
-                                        ? Colors.white
-                                        : Colors.white,
+                                        ? VennColors.textPrimary
+                                        : VennColors.textPrimary,
                                     fontSize: 15,
                                     fontWeight: isSelected
                                         ? FontWeight.w600
@@ -170,7 +171,7 @@ class _LanguagePageState extends State<LanguagePage> {
                               ),
                               child: const Icon(
                                 Icons.check_rounded,
-                                color: Colors.white,
+                                color: VennColors.onAccent,
                                 size: 16,
                               ),
                             ),

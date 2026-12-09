@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/venn_colors.dart';
 import 'package:flutter/services.dart';
 import '../services/story_service.dart';
 import '../theme/app_theme.dart';
@@ -89,7 +90,7 @@ class IntentPicker extends StatelessWidget {
                   border: Border.all(
                     color: isSelected
                         ? AppTheme.green.withOpacity(0.6)
-                        : const Color(0xFF1E3A50),
+                        : VennColors.border,
                   ),
                   boxShadow: isSelected
                       ? [
@@ -109,7 +110,7 @@ class IntentPicker extends StatelessWidget {
                       label,
                       style: TextStyle(
                         fontSize: 12,
-                        color: isSelected ? Colors.white : AppTheme.textMuted,
+                        color: isSelected ? VennColors.textPrimary : AppTheme.textMuted,
                         fontWeight: isSelected
                             ? FontWeight.w600
                             : FontWeight.normal,

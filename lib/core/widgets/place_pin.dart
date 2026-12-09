@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/venn_colors.dart';
 import '../services/places_service.dart';
 
 class PlacePin extends StatefulWidget {
@@ -119,11 +120,11 @@ class _PlacePinState extends State<PlacePin>
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: isDead
-                        ? const Color(0xFF0D1420)
+                        ? VennColors.surface
                         : color.withOpacity(0.15),
                     border: Border.all(
                       color: isDead
-                          ? const Color(0xFF1A2840)
+                          ? VennColors.border
                           : color.withOpacity(0.7),
                       width: isDead ? 1 : 2,
                     ),
@@ -160,10 +161,10 @@ class _PlacePinState extends State<PlacePin>
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFF3366),
+                      color: VennColors.orange,
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(
-                        color: const Color(0xFF07080F),
+                        color: VennColors.surface,
                         width: 1.5,
                       ),
                     ),
@@ -175,7 +176,7 @@ class _PlacePinState extends State<PlacePin>
                           height: 4,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Colors.white
+                            color: VennColors.textPrimary
                                 .withOpacity(_pulse.value),
                           ),
                         ),
@@ -183,7 +184,7 @@ class _PlacePinState extends State<PlacePin>
                         const Text(
                           'LIVE',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: VennColors.textPrimary,
                             fontSize: 7,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.5,
@@ -205,7 +206,7 @@ class _PlacePinState extends State<PlacePin>
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF07080F),
+                      color: VennColors.surface,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: color.withOpacity(0.5),

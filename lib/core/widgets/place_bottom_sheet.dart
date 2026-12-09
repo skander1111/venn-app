@@ -9,7 +9,7 @@ import '../services/places_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/venn_colors.dart';
 import '../widgets/venn_avatar.dart';
-import '../../features/places/presentation/create_place_story_page.dart';
+import '../../features/plans/presentation/create_plan_page.dart';
 import '../../features/groups/presentation/group_chat_page.dart';
 import '../../features/profile/presentation/public_profile_page.dart';
 
@@ -74,7 +74,7 @@ class _PlaceBottomSheetState extends State<PlaceBottomSheet> {
       builder: (context, scrollController) {
         return Container(
           decoration: const BoxDecoration(
-            color: Color(0xFF0A1020),
+            color: VennColors.surface,
             borderRadius: BorderRadius.vertical(
               top: Radius.circular(28),
             ),
@@ -104,7 +104,7 @@ class _PlaceBottomSheetState extends State<PlaceBottomSheet> {
                             width: 40,
                             height: 4,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1A2840),
+                              color: VennColors.border,
                               borderRadius: BorderRadius.circular(2),
                             ),
                           ),
@@ -143,10 +143,10 @@ class _PlaceBottomSheetState extends State<PlaceBottomSheet> {
                                   children: [
                                     Text(
                                       widget.placeName,
-                                      style: GoogleFonts.cormorantGaramond(
+                                      style: GoogleFonts.bricolageGrotesque(
                                         fontSize: 24,
                                         fontWeight: FontWeight.w600,
-                                        color: Colors.white,
+                                        color: VennColors.textPrimary,
                                       ),
                                     ),
                                     const SizedBox(height: 4),
@@ -179,53 +179,41 @@ class _PlaceBottomSheetState extends State<PlaceBottomSheet> {
                                 ),
                               ),
 
-                              // Post story button
+                              // Start a plan at this place
                               GestureDetector(
                                 onTap: () {
                                   Navigator.of(context).pop();
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder: (_) => CreatePlaceStoryPage(
-                                        placeId: widget.placeId,
-                                        placeName: widget.placeName,
+                                      fullscreenDialog: true,
+                                      builder: (_) => CreatePlanPage(
+                                        initialPlaceName: widget.placeName,
                                       ),
                                     ),
                                   );
                                 },
                                 child: Container(
-                                  height: 36,
+                                  height: 38,
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 14),
                                   decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
-                                      colors: [
-                                        Color(0xFFFF8C42),
-                                        Color(0xFFFF6B35),
-                                      ],
-                                    ),
-                                    borderRadius: BorderRadius.circular(10),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: const Color(0xFFFF6B35)
-                                            .withOpacity(0.3),
-                                        blurRadius: 8,
-                                      ),
-                                    ],
+                                    color: VennColors.orange,
+                                    borderRadius: BorderRadius.circular(14),
                                   ),
                                   child: const Row(
                                     children: [
                                       Icon(
                                         Icons.add_rounded,
-                                        color: Colors.white,
-                                        size: 16,
+                                        color: VennColors.onAccent,
+                                        size: 18,
                                       ),
                                       SizedBox(width: 4),
                                       Text(
-                                        'Post',
+                                        'Plan here',
                                         style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600,
+                                          color: VennColors.onAccent,
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w700,
                                         ),
                                       ),
                                     ],
@@ -255,24 +243,17 @@ class _PlaceBottomSheetState extends State<PlaceBottomSheet> {
                                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                                 children: [
                                   _StatPill(
-                                    emoji: '📖',
-                                    value: '${activity.storyCount}',
-                                    label: 'stories',
-                                    color: energy.color,
-                                  ),
-                                  _Divider(),
-                                  _StatPill(
                                     emoji: '💬',
                                     value: '${activity.openConversations}',
                                     label: 'open',
-                                    color: const Color(0xFF4CC9F0),
+                                    color: VennColors.sky,
                                   ),
                                   _Divider(),
                                   _StatPill(
                                     emoji: '👥',
                                     value: _activeCount(activity),
                                     label: 'active',
-                                    color: const Color(0xFFE040A0),
+                                    color: VennColors.orange,
                                   ),
                                 ],
                               ),
@@ -284,7 +265,7 @@ class _PlaceBottomSheetState extends State<PlaceBottomSheet> {
                         // Top vibes section
                         _SectionHeader(
                           title: 'TOP VIBE',
-                          color: const Color(0xFFE040A0),
+                          color: VennColors.orange,
                         ),
 
                         const SizedBox(height: 10),
@@ -307,21 +288,10 @@ class _PlaceBottomSheetState extends State<PlaceBottomSheet> {
                             placeLng: widget.placeLng!,
                           ),
 
-                        const SizedBox(height: 20),
-
-                        // Stories section
-                        _SectionHeader(
-                          title: 'LIVE STORIES',
-                          color: energy.color,
-                        ),
-
                         const SizedBox(height: 10),
                       ],
                     ),
                   ),
-
-                  // Stories list
-                  _StoriesSliver(placeId: widget.placeId),
 
                   const SliverToBoxAdapter(
                     child: SizedBox(height: 40),
@@ -417,8 +387,8 @@ class _TopVibesSection extends StatelessWidget {
                         shape: BoxShape.circle,
                         gradient: LinearGradient(
                           colors: [
-                            Color(0xFFE040A0),
-                            Color(0xFF7B5CFF),
+                            VennColors.orange,
+                            VennColors.sky,
                           ],
                         ),
                       ),
@@ -426,7 +396,7 @@ class _TopVibesSection extends StatelessWidget {
                         padding: const EdgeInsets.all(2),
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Color(0xFF0A1020),
+                          color: VennColors.surface,
                         ),
                         child: VennAvatar(
                           name: name,
@@ -438,7 +408,7 @@ class _TopVibesSection extends StatelessWidget {
                     Text(
                       name.split(' ').first,
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: VennColors.textPrimary,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
@@ -486,7 +456,7 @@ class _LiveGroupsSection extends StatelessWidget {
           children: [
             _SectionHeader(
               title: 'LIVE NOW',
-              color: const Color(0xFFFF3366),
+              color: VennColors.orange,
               showDot: true,
             ),
             const SizedBox(height: 10),
@@ -512,10 +482,10 @@ class _LiveGroupsSection extends StatelessWidget {
                   margin: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFF3366).withOpacity(0.08),
+                    color: VennColors.orange.withOpacity(0.08),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: const Color(0xFFFF3366).withOpacity(0.3),
+                      color: VennColors.orange.withOpacity(0.3),
                     ),
                   ),
                   child: Row(
@@ -523,7 +493,7 @@ class _LiveGroupsSection extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFF3366).withOpacity(0.15),
+                          color: VennColors.orange.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text('🔴',
@@ -537,7 +507,7 @@ class _LiveGroupsSection extends StatelessWidget {
                             Text(
                               name,
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: VennColors.textPrimary,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -558,13 +528,13 @@ class _LiveGroupsSection extends StatelessWidget {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFF3366),
+                          color: VennColors.orange,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text(
                           'Join',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: VennColors.onAccent,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -582,206 +552,6 @@ class _LiveGroupsSection extends StatelessWidget {
     );
   }
 }
-
-// ── Stories sliver ────────────────────────────────────────────────────────────
-
-class _StoriesSliver extends StatelessWidget {
-  final String placeId;
-
-  const _StoriesSliver({required this.placeId});
-
-  @override
-  Widget build(BuildContext context) {
-    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      stream: FirebaseFirestore.instance
-          .collection('places')
-          .doc(placeId)
-          .collection('stories')
-          .where('expiresAt', isGreaterThan: Timestamp.now())
-          .orderBy('expiresAt', descending: true)
-          .limit(10)
-          .snapshots(),
-      builder: (context, snap) {
-        final stories = snap.data?.docs ?? [];
-
-        if (stories.isEmpty) {
-          return SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-              child: Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0D1420),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: const Color(0xFF1A2840),
-                  ),
-                ),
-                child: const Column(
-                  children: [
-                    Text('📭', style: TextStyle(fontSize: 32)),
-                    SizedBox(height: 10),
-                    Text(
-                      'No stories yet',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      'Be the first to post here',
-                      style: TextStyle(
-                        color: AppTheme.textMuted,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }
-
-        return SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (context, index) {
-              final doc = stories[index];
-              final data = doc.data();
-              final authorName =
-                  (data['authorName'] ?? 'Unknown').toString();
-              final text = (data['text'] ?? '').toString();
-              final intent = data['intent'] as String?;
-              final joinable = data['joinable'] as String?;
-              final expiresAt = data['expiresAt'] as Timestamp?;
-              final hoursLeft = expiresAt == null
-                  ? 0
-                  : expiresAt
-                      .toDate()
-                      .difference(DateTime.now())
-                      .inHours;
-              final isOpenToJoin = joinable == 'openToJoin';
-
-              return GestureDetector(
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                },
-                child: Container(
-                  margin: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: isOpenToJoin
-                        ? const Color(0xFF06D6A0).withOpacity(0.06)
-                        : const Color(0xFF0D1420),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: isOpenToJoin
-                          ? const Color(0xFF06D6A0).withOpacity(0.3)
-                          : const Color(0xFF1A2840),
-                    ),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      VennAvatar(name: authorName, size: 38),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              authorName,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            if (text.isNotEmpty) ...[
-                              const SizedBox(height: 3),
-                              Text(
-                                text,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 14,
-                                  height: 1.4,
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                            if (intent != null || isOpenToJoin) ...[
-                              const SizedBox(height: 8),
-                              Wrap(
-                                spacing: 6,
-                                children: [
-                                  if (intent != null)
-                                    _MiniTag(
-                                      text: intent,
-                                      color: const Color(0xFFFF8C42),
-                                    ),
-                                  if (isOpenToJoin)
-                                    _MiniTag(
-                                      text: '🙌 Open to join',
-                                      color: const Color(0xFF06D6A0),
-                                    ),
-                                ],
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            '${hoursLeft}h',
-                            style: const TextStyle(
-                              color: AppTheme.textMuted,
-                              fontSize: 11,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color:
-                                  const Color(0xFF06D6A0).withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: const Color(0xFF06D6A0)
-                                    .withOpacity(0.3),
-                              ),
-                            ),
-                            child: const Text(
-                              'Reply',
-                              style: TextStyle(
-                                color: Color(0xFF06D6A0),
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-            childCount: stories.length,
-          ),
-        );
-      },
-    );
-  }
-}
-
-// ── Helper widgets ────────────────────────────────────────────────────────────
 
 class _SectionHeader extends StatelessWidget {
   final String title;
@@ -876,7 +646,7 @@ class _Divider extends StatelessWidget {
     return Container(
       width: 1,
       height: 32,
-      color: const Color(0xFF1A2840),
+      color: VennColors.border,
     );
   }
 }
@@ -1051,7 +821,7 @@ class _IntentionsHereSection extends StatelessWidget {
                               Text(
                                 intent.isNotEmpty ? intent : name,
                                 style: const TextStyle(
-                                  color: Colors.white,
+                                  color: VennColors.textPrimary,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                   height: 1.3,

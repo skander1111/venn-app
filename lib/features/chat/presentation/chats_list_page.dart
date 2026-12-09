@@ -1,11 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../../../core/theme/venn_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/services/chat_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/venn_avatar.dart';
+import '../../../core/services/group_service.dart';
+import '../../plans/presentation/plan_widgets.dart';
 import 'chat_page.dart';
 import '../../profile/presentation/public_profile_page.dart';
 
@@ -32,25 +35,6 @@ class ChatsListPage extends StatelessWidget {
       backgroundColor: AppTheme.background,
       body: Stack(
         children: [
-          // Ambient glow
-          Positioned(
-            top: -60,
-            right: -60,
-            child: Container(
-              width: 200,
-              height: 200,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    AppTheme.rose.withOpacity(0.07),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-
           SafeArea(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,18 +42,25 @@ class ChatsListPage extends StatelessWidget {
                 // Header
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
-                  child: Text(
-                    'Messages',
-                    style: GoogleFonts.cormorantGaramond(
-                      fontSize: 36,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
+                  child: Text('Chats', style: VennType.display(size: 34)),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 14),
+
+                // Plan chats (they close a day after the plan)
+                const _MyPlansStrip(),
+
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 6, 24, 8),
+                  child: Text(
+                    'DIRECT MESSAGES',
+                    style: VennType.body(
+                      size: 12,
+                      weight: FontWeight.w700,
+                      color: VennColors.textMuted,
+                    ).copyWith(letterSpacing: 0.8),
+                  ),
+                ),
 
                 Expanded(
                   child: StreamBuilder<QuerySnapshot<Map<String, dynamic>> >(
@@ -110,7 +101,7 @@ class ChatsListPage extends StatelessWidget {
                                   color: AppTheme.surface,
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
-                                      color: const Color(0xFF2A2A45)),
+                                      color: VennColors.border),
                                 ),
                                 child: const Icon(
                                   Icons.chat_bubble_outline_rounded,
@@ -122,7 +113,7 @@ class ChatsListPage extends StatelessWidget {
                               const Text(
                                 'No messages yet',
                                 style: TextStyle(
-                                  color: Colors.white,
+                                  color: VennColors.textPrimary,
                                   fontSize: 17,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -200,7 +191,7 @@ class ChatsListPage extends StatelessWidget {
                                 border: Border.all(
                                   color: hasUnread
                                       ? AppTheme.rose.withOpacity(0.3)
-                                      : const Color(0xFF2A2A45),
+                                      : VennColors.border,
                                 ),
                               ),
                               child: Row(
@@ -254,7 +245,7 @@ class ChatsListPage extends StatelessWidget {
                                             fontWeight: hasUnread
                                                 ? FontWeight.w700
                                                 : FontWeight.w600,
-                                            color: Colors.white,
+                                            color: VennColors.textPrimary,
                                           ),
                                         ),
                                         const SizedBox(height: 3),
@@ -267,7 +258,7 @@ class ChatsListPage extends StatelessWidget {
                                           style: TextStyle(
                                             fontSize: 12,
                                             color: hasUnread
-                                                ? Colors.white
+                                                ? VennColors.textPrimary
                                                     .withOpacity(0.8)
                                                 : AppTheme.textMuted,
                                             fontWeight: hasUnread
@@ -327,6 +318,116 @@ class ChatsListPage extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Horizontal strip of the plans I'm in — the main chats in Venn.
+class _MyPlansStrip extends StatelessWidget {
+  const _MyPlansStrip();
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<List<DocumentSnapshot<Map<String, dynamic>>>>(
+      stream: GroupService().streamMyPlans(),
+      builder: (context, snap) {
+        final plans = snap.data ?? const [];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Text(
+                'YOUR PLANS',
+                style: VennType.body(
+                  size: 12,
+                  weight: FontWeight.w700,
+                  color: VennColors.textMuted,
+                ).copyWith(letterSpacing: 0.8),
+              ),
+            ),
+            if (plans.isEmpty)
+              Container(
+                margin: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: VennColors.surface,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: VennColors.border),
+                ),
+                child: Text(
+                  "You're not in any plans yet. Join one from the Plans tab "
+                  '— its chat shows up here.',
+                  style: VennType.body(
+                      size: 13.5, height: 1.4, color: VennColors.textSecondary),
+                ),
+              )
+            else
+              SizedBox(
+                height: 118,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+                  itemCount: plans.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 10),
+                  itemBuilder: (_, i) {
+                    final data = plans[i].data() ?? const <String, dynamic>{};
+                    final title = (data['name'] ?? 'Plan').toString();
+                    final last = (data['lastMessage'] ?? '').toString();
+                    return GestureDetector(
+                      onTap: () => openPlanChat(context, plans[i].id, title),
+                      child: Container(
+                        width: 210,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: VennColors.surface,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: VennColors.border),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Text((data['activityEmoji'] ?? '✨').toString(),
+                                    style: const TextStyle(fontSize: 20)),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: VennType.display(size: 15),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              planTimeLabel(GroupService.planStart(data)),
+                              style: VennType.body(
+                                  size: 12,
+                                  weight: FontWeight.w700,
+                                  color: VennColors.orange),
+                            ),
+                            const Spacer(),
+                            Text(
+                              last.isEmpty ? 'Say hi to the group 👋' : last,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: VennType.body(
+                                  size: 12.5, color: VennColors.textMuted),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

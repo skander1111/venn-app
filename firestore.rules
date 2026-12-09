@@ -121,10 +121,24 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow create: if request.auth != null
                     && request.auth.uid == request.resource.data.creatorId;
+      // Members can update the group. Anyone else may only join: add
+      // themselves (and their display name) to a non-private group that
+      // still has room (`maxMembers`, when set).
       allow update: if request.auth != null
-                    && request.auth.uid in resource.data.memberIds;
+                    && (request.auth.uid in resource.data.memberIds
+                        || isSelfJoin());
       allow delete: if request.auth != null
                     && request.auth.uid == resource.data.creatorId;
+
+      function isSelfJoin() {
+        return request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['memberIds', 'memberNames'])
+            && request.resource.data.memberIds
+                 == resource.data.memberIds.concat([request.auth.uid])
+            && resource.data.get('groupType', 'open') != 'private'
+            && (!('maxMembers' in resource.data)
+                || resource.data.memberIds.size() < resource.data.maxMembers);
+      }
 
       match /messages/{messageId} {
         allow read: if request.auth != null

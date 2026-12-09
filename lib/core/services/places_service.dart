@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import '../theme/venn_colors.dart';
 import 'package:geoflutterfire_plus/geoflutterfire_plus.dart';
 import 'package:http/http.dart' as http;
 
@@ -27,7 +28,7 @@ extension PlaceMoodExtension on PlaceMood {
       case PlaceMood.busy:       return '🔥 Buzzing';
       case PlaceMood.training:   return '💪 Training';
       case PlaceMood.study:      return '📚 Study mode';
-      case PlaceMood.flirt:      return '❤️ Flirt energy';
+      case PlaceMood.flirt:      return '✨ Social energy';
       case PlaceMood.networking: return '🤝 Networking';
       case PlaceMood.vibing:     return '✨ Good vibes';
     }
@@ -35,15 +36,15 @@ extension PlaceMoodExtension on PlaceMood {
 
   Color get color {
     switch (this) {
-      case PlaceMood.quiet:      return const Color(0xFF6B8FA8);
-      case PlaceMood.calm:       return const Color(0xFF4CC9F0);
-      case PlaceMood.social:     return const Color(0xFF06D6A0);
-      case PlaceMood.busy:       return const Color(0xFFFF6B35);
-      case PlaceMood.training:   return const Color(0xFFFF4757);
+      case PlaceMood.quiet:      return VennColors.textMuted;
+      case PlaceMood.calm:       return VennColors.sky;
+      case PlaceMood.social:     return VennColors.green;
+      case PlaceMood.busy:       return VennColors.orange;
+      case PlaceMood.training:   return VennColors.danger;
       case PlaceMood.study:      return const Color(0xFF4361EE);
-      case PlaceMood.flirt:      return const Color(0xFFE8426A);
-      case PlaceMood.networking: return const Color(0xFFD4A853);
-      case PlaceMood.vibing:     return const Color(0xFF06D6A0);
+      case PlaceMood.flirt:      return VennColors.orange;
+      case PlaceMood.networking: return VennColors.sun;
+      case PlaceMood.vibing:     return VennColors.green;
     }
   }
 
@@ -55,7 +56,7 @@ extension PlaceMoodExtension on PlaceMood {
       case PlaceMood.busy:       return '🔥';
       case PlaceMood.training:   return '💪';
       case PlaceMood.study:      return '📚';
-      case PlaceMood.flirt:      return '❤️';
+      case PlaceMood.flirt:      return '✨';
       case PlaceMood.networking: return '🤝';
       case PlaceMood.vibing:     return '✨';
     }
@@ -69,7 +70,7 @@ extension PlaceMoodExtension on PlaceMood {
       case PlaceMood.busy:       return 'Very active right now';
       case PlaceMood.training:   return 'People are working out';
       case PlaceMood.study:      return 'Study session in progress';
-      case PlaceMood.flirt:      return 'Romantic energy here';
+      case PlaceMood.flirt:      return 'People are up for meeting here';
       case PlaceMood.networking: return 'People are connecting professionally';
       case PlaceMood.vibing:     return 'Good energy right now';
     }
@@ -100,10 +101,10 @@ extension PlaceEnergyExtension on PlaceEnergy {
   Color get color {
     switch (this) {
       case PlaceEnergy.dead:   return const Color(0xFF2A3F55);
-      case PlaceEnergy.calm:   return const Color(0xFF4CC9F0);
-      case PlaceEnergy.active: return const Color(0xFFFF8C42);
-      case PlaceEnergy.busy:   return const Color(0xFFFF6B35);
-      case PlaceEnergy.wild:   return const Color(0xFFFF3366);
+      case PlaceEnergy.calm:   return VennColors.sky;
+      case PlaceEnergy.active: return VennColors.orangeSoft;
+      case PlaceEnergy.busy:   return VennColors.orange;
+      case PlaceEnergy.wild:   return VennColors.orange;
     }
   }
 

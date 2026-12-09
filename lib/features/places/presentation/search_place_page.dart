@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../core/theme/venn_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/services/places_service.dart';
@@ -97,16 +98,16 @@ class _SearchPlacePageState extends State<SearchPlacePage> {
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(
                       Icons.arrow_back_ios_rounded,
-                      color: Colors.white,
+                      color: VennColors.textPrimary,
                       size: 20,
                     ),
                   ),
                   Text(
                     'Find a Place',
-                    style: GoogleFonts.cormorantGaramond(
+                    style: GoogleFonts.bricolageGrotesque(
                       fontSize: 28,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: VennColors.textPrimary,
                     ),
                   ),
                 ],
@@ -121,7 +122,7 @@ class _SearchPlacePageState extends State<SearchPlacePage> {
               child: TextField(
                 controller: _controller,
                 autofocus: true,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(color: VennColors.textPrimary),
                 onChanged: _onSearch,
                 decoration: InputDecoration(
                   hintText: 'Search gym, café, park...',
@@ -147,11 +148,11 @@ class _SearchPlacePageState extends State<SearchPlacePage> {
                   fillColor: AppTheme.surface,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(color: Color(0xFF2A2A45)),
+                    borderSide: const BorderSide(color: VennColors.border),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(color: Color(0xFF2A2A45)),
+                    borderSide: const BorderSide(color: VennColors.border),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -216,7 +217,7 @@ class _SearchPlacePageState extends State<SearchPlacePage> {
                               color: AppTheme.surface,
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
-                                  color: const Color(0xFF2A2A45)),
+                                  color: VennColors.border),
                             ),
                             child: Row(
                               children: [
@@ -247,7 +248,7 @@ class _SearchPlacePageState extends State<SearchPlacePage> {
                                         style: const TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w600,
-                                          color: Colors.white,
+                                          color: VennColors.textPrimary,
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,

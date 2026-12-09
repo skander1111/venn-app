@@ -73,12 +73,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
             decoration: BoxDecoration(
               color: AppTheme.surface,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFF2A2A45)),
+              border: Border.all(color: VennColors.border),
             ),
             child: const Icon(
               Icons.arrow_back_ios_new_rounded,
               size: 16,
-              color: Colors.white,
+              color: VennColors.textPrimary,
             ),
           ),
         ),
@@ -106,10 +106,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 children: [
                   Text(
                     'Edit profile',
-                    style: GoogleFonts.cormorantGaramond(
+                    style: GoogleFonts.bricolageGrotesque(
                       fontSize: 40,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: VennColors.textPrimary,
                       letterSpacing: -0.5,
                     ),
                   ),
@@ -154,7 +154,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   _label('Name'),
                   TextField(
                     controller: _nameController,
-                    style: const TextStyle(color: Colors.white, fontSize: 15),
+                    style: const TextStyle(color: VennColors.textPrimary, fontSize: 15),
                     decoration: const InputDecoration(hintText: 'Your name'),
                   ),
 
@@ -164,7 +164,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   TextField(
                     controller: _ageController,
                     keyboardType: TextInputType.number,
-                    style: const TextStyle(color: Colors.white, fontSize: 15),
+                    style: const TextStyle(color: VennColors.textPrimary, fontSize: 15),
                     decoration: const InputDecoration(hintText: 'Your age'),
                   ),
 
@@ -175,7 +175,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     controller: _bioController,
                     maxLines: 4,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: VennColors.textPrimary,
                       fontSize: 15,
                       height: 1.6,
                     ),
@@ -239,7 +239,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                             border: Border.all(
                               color: selected
                                   ? AppTheme.green.withOpacity(0.6)
-                                  : const Color(0xFF1E3A50),
+                                  : VennColors.border,
                             ),
                           ),
                           child: Text(
@@ -247,7 +247,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                             style: TextStyle(
                               fontSize: 12,
                               color: selected
-                                  ? Colors.white
+                                  ? VennColors.textPrimary
                                   : AppTheme.textMuted,
                               fontWeight: selected
                                   ? FontWeight.w600

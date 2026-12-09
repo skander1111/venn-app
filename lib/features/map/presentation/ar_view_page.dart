@@ -246,7 +246,7 @@ class _ARViewPageState extends State<ARViewPage>
               child: const Center(
                 child: Text(
                   'Camera not available',
-                  style: TextStyle(color: Colors.white54),
+                  style: TextStyle(color: VennColors.ink54),
                 ),
               ),
             ),
@@ -306,8 +306,8 @@ class _ARViewPageState extends State<ARViewPage>
                         const SizedBox(width: 6),
                         Text(
                           'Look around',
-                          style: GoogleFonts.cormorantGaramond(
-                            color: Colors.white,
+                          style: GoogleFonts.bricolageGrotesque(
+                            color: VennColors.textPrimary,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
@@ -356,7 +356,7 @@ class _ARViewPageState extends State<ARViewPage>
           child: Text(
             'Calibrating compass…\nMove the phone in a figure-8.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white70, fontSize: 14, height: 1.5),
+            style: TextStyle(color: VennColors.ink70, fontSize: 14, height: 1.5),
           ),
         ),
       );
@@ -492,17 +492,17 @@ class _ARViewPageState extends State<ARViewPage>
       decoration: BoxDecoration(
         color: Colors.black.withOpacity(0.55),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withOpacity(0.15)),
+        border: Border.all(color: VennColors.ink.withOpacity(0.15)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.explore, color: Colors.white, size: 16),
+          const Icon(Icons.explore, color: VennColors.onAccent, size: 16),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               text,
               style: const TextStyle(
-                color: Colors.white,
+                color: VennColors.onAccent,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -530,10 +530,10 @@ class _ARViewPageState extends State<ARViewPage>
             children: [
               Text(
                 'Highlight category',
-                style: GoogleFonts.cormorantGaramond(
+                style: GoogleFonts.bricolageGrotesque(
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: VennColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 12),
@@ -588,7 +588,7 @@ class _ARViewPageState extends State<ARViewPage>
           Text(
             label,
             style: TextStyle(
-              color: selected ? VennColors.gold : Colors.white,
+              color: selected ? VennColors.gold : VennColors.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.w700,
             ),
@@ -686,7 +686,7 @@ class _ARPin extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.black.withOpacity(0.65),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.white.withOpacity(0.18)),
+            border: Border.all(color: VennColors.ink.withOpacity(0.18)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -696,7 +696,7 @@ class _ARPin extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: VennColors.onAccent,
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
                 ),
@@ -754,7 +754,7 @@ class _EdgeArrow extends StatelessWidget {
           Text(
             _distLabel(),
             style: const TextStyle(
-              color: Colors.white,
+              color: VennColors.onAccent,
               fontSize: 10,
               fontWeight: FontWeight.w800,
             ),
@@ -791,11 +791,11 @@ class _RoundIconButton extends StatelessWidget {
           color: Colors.black.withOpacity(0.55),
           shape: BoxShape.circle,
           border: Border.all(
-            color: accent ?? Colors.white.withOpacity(0.2),
+            color: accent ?? VennColors.ink.withOpacity(0.2),
             width: accent != null ? 1.5 : 1,
           ),
         ),
-        child: Icon(icon, color: accent ?? Colors.white, size: 19),
+        child: Icon(icon, color: accent ?? VennColors.onAccent, size: 19),
       ),
     );
   }

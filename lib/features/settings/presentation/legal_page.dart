@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/venn_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -26,7 +27,7 @@ class LegalPage extends StatelessWidget {
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(
                       Icons.arrow_back_ios_rounded,
-                      color: Colors.white,
+                      color: VennColors.textPrimary,
                       size: 20,
                     ),
                   ),
@@ -34,10 +35,10 @@ class LegalPage extends StatelessWidget {
                     type == LegalPageType.privacy
                         ? 'Privacy Policy'
                         : 'Terms of Service',
-                    style: GoogleFonts.cormorantGaramond(
+                    style: GoogleFonts.bricolageGrotesque(
                       fontSize: 26,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: VennColors.textPrimary,
                     ),
                   ),
                 ],
@@ -75,7 +76,7 @@ class _PrivacyContent extends StatelessWidget {
 
         _Section(
           'Who we are',
-          'Venn is a real-time social map application that helps people discover others nearby, share place-based stories, and build social reputation through real interactions.',
+          'Venn is a social app that helps people meet in real life: it shows small plans near you that you can join or start, with a short-lived chat to coordinate the meetup.',
         ),
 
         _Section(
@@ -84,7 +85,7 @@ class _PrivacyContent extends StatelessWidget {
           '• Display name, age, and bio — shown on your profile\n'
           '• Profile photos — stored securely in Firebase Storage\n'
           '• GPS location — used to show you nearby people and places. We round your coordinates to approximately 10 meters for privacy\n'
-          '• Stories and messages — stored in Firestore and visible to other users based on your visibility settings\n'
+          '• Plans and messages — stored in Firestore; plans are visible to other users, plan chats only to the people who joined\n'
           '• Reputation ratings — submitted by other users after real interactions\n'
           '• Device token — used to deliver push notifications',
         ),
@@ -92,7 +93,7 @@ class _PrivacyContent extends StatelessWidget {
         _Section(
           'How we use your data',
           '• To show your profile to nearby users when you are visible\n'
-          '• To show you stories at real places near you\n'
+          '• To show you plans and places near you\n'
           '• To deliver messages and notifications\n'
           '• To calculate your reputation score from ratings\n'
           '• To improve app features using anonymous analytics',
@@ -106,7 +107,7 @@ class _PrivacyContent extends StatelessWidget {
         _Section(
           'Who can see your data',
           '• Your profile, photos, and bio are visible to other Venn users when you are set to visible\n'
-          '• Your stories are visible based on the visibility you choose when posting (public, matches only, friends only)\n'
+          '• Plans you start are visible to people near you; plan chats are visible only to people who joined\n'
           '• Your reputation score and tags are publicly visible on your profile\n'
           '• Your messages are only visible to you and the person you are chatting with\n'
           '• We never sell your data to third parties',
@@ -114,7 +115,7 @@ class _PrivacyContent extends StatelessWidget {
 
         _Section(
           'Data retention',
-          '• Stories expire automatically after 24 hours\n'
+          '• Plan chats close automatically a day after the plan\n'
           '• Group chats expire after 6 hours\n'
           '• Account data is kept until you delete your account\n'
           '• When you delete your account, all your data is permanently removed',
@@ -196,7 +197,7 @@ class _TermsContent extends StatelessWidget {
           'Content',
           '• You own the content you post\n'
           '• By posting, you give Venn a license to display your content to other users\n'
-          '• Stories expire after 24 hours automatically\n'
+          '• Plan chats close a day after the plan\n'
           '• We may remove content that violates these terms',
         ),
 
@@ -268,7 +269,7 @@ class _Section extends StatelessWidget {
           Text(
             title,
             style: const TextStyle(
-              color: Colors.white,
+              color: VennColors.textPrimary,
               fontSize: 15,
               fontWeight: FontWeight.w700,
             ),

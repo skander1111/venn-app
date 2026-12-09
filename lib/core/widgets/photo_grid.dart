@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../theme/venn_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/profile_service.dart';
@@ -121,7 +122,7 @@ class _PhotoGridState extends State<PhotoGrid> {
               border: Border.all(
                 color: hasPhoto
                     ? AppTheme.green.withOpacity(0.3)
-                    : const Color(0xFF1E3A50),
+                    : VennColors.border,
               ),
             ),
             child: ClipRRect(
@@ -159,8 +160,8 @@ class _PhotoGridState extends State<PhotoGrid> {
                                   decoration: BoxDecoration(
                                     gradient: const LinearGradient(
                                       colors: [
-                                        Color(0xFF06D6A0),
-                                        Color(0xFF4CC9F0),
+                                        VennColors.green,
+                                        VennColors.sky,
                                       ],
                                     ),
                                     borderRadius: BorderRadius.circular(8),
@@ -168,7 +169,7 @@ class _PhotoGridState extends State<PhotoGrid> {
                                   child: const Text(
                                     'Main',
                                     style: TextStyle(
-                                      color: Colors.white,
+                                      color: VennColors.onAccent,
                                       fontSize: 10,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -187,7 +188,7 @@ class _PhotoGridState extends State<PhotoGrid> {
                                 ),
                                 child: const Icon(
                                   Icons.edit_rounded,
-                                  color: Colors.white,
+                                  color: VennColors.onAccent,
                                   size: 16,
                                 ),
                               ),
@@ -239,7 +240,7 @@ class _PhotoGridState extends State<PhotoGrid> {
       backgroundColor: Colors.transparent,
       builder: (_) => Container(
         decoration: const BoxDecoration(
-          color: Color(0xFF0D1B2A),
+          color: VennColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         padding: const EdgeInsets.all(24),
@@ -251,7 +252,7 @@ class _PhotoGridState extends State<PhotoGrid> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E3A50),
+                  color: VennColors.border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -268,18 +269,18 @@ class _PhotoGridState extends State<PhotoGrid> {
                 decoration: BoxDecoration(
                   color: AppTheme.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFF1E3A50)),
+                  border: Border.all(color: VennColors.border),
                 ),
                 child: const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(Icons.photo_library_rounded,
-                        color: Colors.white, size: 18),
+                        color: VennColors.textPrimary, size: 18),
                     SizedBox(width: 8),
                     Text(
                       'Replace photo',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: VennColors.textPrimary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -326,7 +327,7 @@ class _PhotoGridState extends State<PhotoGrid> {
                 decoration: BoxDecoration(
                   color: AppTheme.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFF1E3A50)),
+                  border: Border.all(color: VennColors.border),
                 ),
                 child: const Center(
                   child: Text(

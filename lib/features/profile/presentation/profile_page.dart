@@ -13,14 +13,12 @@ import '../../../core/services/intent_taxonomy.dart';
 import '../../../core/services/profile_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/venn_colors.dart';
-import '../../groups/presentation/create_group_page.dart';
+import '../../plans/presentation/create_plan_page.dart';
 import '../../groups/presentation/group_chat_page.dart';
 import '../../../core/widgets/venn_avatar.dart';
 import '../../../core/widgets/reputation_badge.dart';
 import '../../../core/widgets/reputation_context_card.dart';
 import '../../../core/widgets/reputation_tags_row.dart';
-import '../../../core/services/subscription_service.dart';
-import '../../premium/presentation/premium_page.dart';
 import '../../settings/presentation/delete_account_page.dart';
 import '../../settings/presentation/discovery_mode_page.dart';
 import '../../settings/presentation/language_page.dart';
@@ -36,18 +34,8 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   final _profileService = ProfileService();
-  final _subscriptionService = SubscriptionService();
   final _picker = ImagePicker();
   bool _uploadingPhoto = false;
-  bool _isPremium = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _subscriptionService.isPremium().then((p) {
-      if (mounted) setState(() => _isPremium = p);
-    });
-  }
 
   Future<void> _pickAndUploadPhoto() async {
     // Not available on web/Chrome
@@ -155,10 +143,10 @@ class _ProfilePageState extends State<ProfilePage> {
                         children: [
                           Text(
                             s.sectionProfile,
-                            style: GoogleFonts.cormorantGaramond(
+                            style: GoogleFonts.bricolageGrotesque(
                               fontSize: 36,
                               fontWeight: FontWeight.w600,
-                              color: Colors.white,
+                              color: VennColors.textPrimary,
                               letterSpacing: -0.5,
                             ),
                           ),
@@ -177,11 +165,11 @@ class _ProfilePageState extends State<ProfilePage> {
                                 color: AppTheme.surface,
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                    color: const Color(0xFF2A2A45)),
+                                    color: VennColors.border),
                               ),
                               child: const Icon(
                                 Icons.edit_outlined,
-                                color: Colors.white,
+                                color: VennColors.textPrimary,
                                 size: 18,
                               ),
                             ),
@@ -197,7 +185,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                 color: AppTheme.surface,
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                    color: const Color(0xFF2A2A45)),
+                                    color: VennColors.border),
                               ),
                               child: const Icon(
                                 Icons.logout_rounded,
@@ -243,7 +231,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                               begin: Alignment.bottomCenter,
                                               end: Alignment.topCenter,
                                               colors: [
-                                                Color(0xDD0A1020),
+                                                Color(0xB3141414),
                                                 Colors.transparent,
                                               ],
                                             ),
@@ -264,10 +252,10 @@ class _ProfilePageState extends State<ProfilePage> {
                                                     ? name
                                                     : 'Your Name',
                                                 style: GoogleFonts
-                                                    .cormorantGaramond(
+                                                    .bricolageGrotesque(
                                                   fontSize: 32,
                                                   fontWeight: FontWeight.w600,
-                                                  color: Colors.white,
+                                                  color: VennColors.onAccent,
                                                 ),
                                               ),
                                             ),
@@ -286,7 +274,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                                 child: Text(
                                                   age,
                                                   style: const TextStyle(
-                                                    color: Colors.white,
+                                                    color: VennColors.onAccent,
                                                     fontSize: 14,
                                                     fontWeight: FontWeight.w700,
                                                   ),
@@ -307,8 +295,8 @@ class _ProfilePageState extends State<ProfilePage> {
                                             decoration: BoxDecoration(
                                               gradient: const LinearGradient(
                                                 colors: [
-                                                  Color(0xFFE8426A),
-                                                  Color(0xFF9B1D6A),
+                                                  VennColors.orange,
+                                                  VennColors.orangeDeep,
                                                 ],
                                               ),
                                               shape: BoxShape.circle,
@@ -318,13 +306,13 @@ class _ProfilePageState extends State<ProfilePage> {
                                                     padding: EdgeInsets.all(8),
                                                     child:
                                                         CircularProgressIndicator(
-                                                      color: Colors.white,
+                                                      color: VennColors.onAccent,
                                                       strokeWidth: 2,
                                                     ),
                                                   )
                                                 : const Icon(
                                                     Icons.camera_alt_rounded,
-                                                    color: Colors.white,
+                                                    color: VennColors.textPrimary,
                                                     size: 16,
                                                   ),
                                           ),
@@ -346,7 +334,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                           child: Text(
                                             '${e.key + 1} / ${photoUrls.length}',
                                             style: const TextStyle(
-                                              color: Colors.white,
+                                              color: VennColors.onAccent,
                                               fontSize: 11,
                                               fontWeight: FontWeight.w600,
                                             ),
@@ -382,8 +370,8 @@ class _ProfilePageState extends State<ProfilePage> {
                                     decoration: BoxDecoration(
                                       gradient: const LinearGradient(
                                         colors: [
-                                          Color(0xFFE8426A),
-                                          Color(0xFF9B1D6A),
+                                          VennColors.orange,
+                                          VennColors.orangeDeep,
                                         ],
                                       ),
                                       shape: BoxShape.circle,
@@ -396,13 +384,13 @@ class _ProfilePageState extends State<ProfilePage> {
                                         ? const Padding(
                                             padding: EdgeInsets.all(6),
                                             child: CircularProgressIndicator(
-                                              color: Colors.white,
+                                              color: VennColors.textPrimary,
                                               strokeWidth: 2,
                                             ),
                                           )
                                         : const Icon(
                                             Icons.camera_alt_rounded,
-                                            color: Colors.white,
+                                            color: VennColors.textPrimary,
                                             size: 14,
                                           ),
                                   ),
@@ -421,10 +409,10 @@ class _ProfilePageState extends State<ProfilePage> {
                             children: [
                               Text(
                                 name.isNotEmpty ? name : 'Your Name',
-                                style: GoogleFonts.cormorantGaramond(
+                                style: GoogleFonts.bricolageGrotesque(
                                   fontSize: 26,
                                   fontWeight: FontWeight.w600,
-                                  color: Colors.white,
+                                  color: VennColors.textPrimary,
                                 ),
                               ),
                               if (age.isNotEmpty) ...[
@@ -479,7 +467,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         decoration: BoxDecoration(
                           color: AppTheme.surface,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xFF2A2A45)),
+                          border: Border.all(color: VennColors.border),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -532,123 +520,17 @@ class _ProfilePageState extends State<ProfilePage> {
 
                       const SizedBox(height: 32),
 
-                      // Premium section
-                      Text(
-                        s.sectionPremium,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.textMuted,
-                          letterSpacing: 1,
-                        ),
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      // Premium banner / upgrade button
-                      GestureDetector(
-                        onTap: () async {
-                          final result = await Navigator.of(context).push<bool>(
-                            MaterialPageRoute(
-                              builder: (_) => const PremiumPage(),
-                            ),
-                          );
-                          if (result == true) {
-                            final p = await _subscriptionService.isPremium();
-                            if (mounted) setState(() => _isPremium = p);
-                          }
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            gradient: _isPremium
-                                ? LinearGradient(colors: [
-                                    const Color(0xFFF4C430).withOpacity(0.15),
-                                    const Color(0xFFE5A800).withOpacity(0.08),
-                                  ])
-                                : LinearGradient(colors: [
-                                    AppTheme.rose.withOpacity(0.12),
-                                    const Color(0xFF9B1D6A).withOpacity(0.08),
-                                  ]),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: _isPremium
-                                  ? const Color(0xFFF4C430).withOpacity(0.4)
-                                  : AppTheme.rose.withOpacity(0.3),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: _isPremium
-                                      ? const Color(0xFFF4C430).withOpacity(0.15)
-                                      : AppTheme.rose.withOpacity(0.12),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Icon(
-                                  Icons.workspace_premium_rounded,
-                                  color: _isPremium
-                                      ? const Color(0xFFF4C430)
-                                      : AppTheme.rose,
-                                  size: 20,
-                                ),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      _isPremium
-                                          ? s.premiumActive
-                                          : s.upgradeToPremium,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      _isPremium
-                                          ? s.allFeaturesUnlocked
-                                          : s.readReceiptsSub,
-                                      style: const TextStyle(
-                                        color: AppTheme.textMuted,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Icon(
-                                _isPremium
-                                    ? Icons.check_circle_rounded
-                                    : Icons.chevron_right_rounded,
-                                color: _isPremium
-                                    ? const Color(0xFFF4C430)
-                                    : AppTheme.textMuted,
-                                size: 20,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                      // Hide reputation toggle (premium only)
-                      if (_isPremium) ...[
+                      // Hide reputation toggle (free for everyone)
+                      ...[
                         const SizedBox(height: 8),
                         _SettingsTile(
                           icon: Icons.shield_rounded,
-                          iconColor: const Color(0xFF06D6A0),
+                          iconColor: VennColors.green,
                           title: s.hideReputation,
                           subtitle: s.hideReputationSub,
                           trailing: Switch(
                             value: data['hideReputation'] as bool? ?? false,
-                            activeColor: const Color(0xFF06D6A0),
+                            activeColor: VennColors.green,
                             onChanged: (val) {
                               HapticFeedback.lightImpact();
                               FirebaseFirestore.instance
@@ -690,7 +572,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             ? Icons.visibility_rounded
                             : Icons.visibility_off_rounded,
                         iconColor: isVisible
-                            ? const Color(0xFF4ADE80)
+                            ? VennColors.leaf
                             : AppTheme.textMuted,
                         title: isVisible ? s.visibleToOthers : s.invisible,
                         subtitle: isVisible ? s.visibleSub : s.invisibleSub,
@@ -870,7 +752,7 @@ class _SettingsTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppTheme.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF2A2A45)),
+          border: Border.all(color: VennColors.border),
         ),
         child: Row(
           children: [
@@ -891,7 +773,7 @@ class _SettingsTile extends StatelessWidget {
                   Text(
                     title,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: VennColors.textPrimary,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
@@ -933,7 +815,7 @@ class _MyIntentionsSection extends StatelessWidget {
         Row(
           children: [
             const Text(
-              'MY OPEN INTENTIONS',
+              'MY PLANS',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
@@ -945,7 +827,7 @@ class _MyIntentionsSection extends StatelessWidget {
             GestureDetector(
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => const CreateGroupPage(),
+                  builder: (_) => const CreatePlanPage(),
                 ),
               ),
               child: const Row(
@@ -967,10 +849,10 @@ class _MyIntentionsSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-          stream: groupService.streamMyGroups(),
+        StreamBuilder<List<DocumentSnapshot<Map<String, dynamic>>>>(
+          stream: groupService.streamMyPlans(),
           builder: (context, snap) {
-            final groups = snap.data?.docs ?? const [];
+            final groups = snap.data ?? const [];
             if (groups.isEmpty) {
               return Container(
                 width: double.infinity,
@@ -981,7 +863,7 @@ class _MyIntentionsSection extends StatelessWidget {
                   border: Border.all(color: VennColors.border),
                 ),
                 child: const Text(
-                  'No active intentions. Tap "New" to post one.',
+                  'No plans yet. Tap "New" to start one.',
                   style: TextStyle(
                     color: AppTheme.textMuted,
                     fontSize: 12,
@@ -998,7 +880,7 @@ class _MyIntentionsSection extends StatelessWidget {
                 separatorBuilder: (_, __) => const SizedBox(width: 10),
                 itemBuilder: (context, i) {
                   final doc = groups[i];
-                  final data = doc.data();
+                  final data = doc.data() ?? const <String, dynamic>{};
                   return _MyIntentionCard(
                     groupId: doc.id,
                     data: data,
@@ -1071,7 +953,7 @@ class _MyIntentionCard extends StatelessWidget {
             Text(
               intent.isEmpty ? name : intent,
               style: const TextStyle(
-                color: Colors.white,
+                color: VennColors.textPrimary,
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
                 height: 1.3,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/venn_colors.dart';
 class VennLogo extends StatelessWidget {
   final double height;
   final bool showText;
@@ -30,14 +31,14 @@ class VennLogo extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: _GradientCircle(
                     size: circleSize,
-                    colors: const [Color(0xFF003D1A), Color(0xFF00A152)],
+                    colors: const [VennColors.greenDark, VennColors.greenDeep],
                   ),
                 ),
                 Positioned(
                   left: circleSize - overlap,
                   child: _GradientCircle(
                     size: circleSize,
-                    colors: const [Color(0xFF00E676), Color(0xFF69FF47)],
+                    colors: const [VennColors.green, VennColors.green],
                   ),
                 ),
               ],
@@ -48,7 +49,7 @@ class VennLogo extends StatelessWidget {
             Text(
               'Venn',
               style: TextStyle(
-                color: Colors.white,
+                color: VennColors.textPrimary,
                 fontSize: height * 0.62,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -0.8,

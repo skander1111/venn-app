@@ -39,7 +39,6 @@ const List<Map<String, String>> kStoryIntents = [
   {'label': 'Training',       'emoji': '💪'},
   {'label': 'Studying',       'emoji': '📚'},
   {'label': 'Networking',     'emoji': '🤝'},
-  {'label': 'Dating',         'emoji': '❤️'},
   {'label': 'Group invite',   'emoji': '👥'},
   {'label': 'Just vibing',    'emoji': '✨'},
   {'label': 'Need a partner', 'emoji': '🙌'},

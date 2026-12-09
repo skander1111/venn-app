@@ -120,10 +120,10 @@ class _IntentSurveyPageState extends State<IntentSurveyPage> {
                 children: [
                   Text(
                     'What do you care about?',
-                    style: GoogleFonts.cormorantGaramond(
+                    style: GoogleFonts.bricolageGrotesque(
                       fontSize: 32,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: VennColors.textPrimary,
                       height: 1.05,
                     ),
                   ),
@@ -189,7 +189,7 @@ class _IntentSurveyPageState extends State<IntentSurveyPage> {
                               style: TextStyle(
                                 color: selected
                                     ? VennColors.green
-                                    : Colors.white,
+                                    : VennColors.onAccent,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -240,7 +240,7 @@ class _IntentSurveyPageState extends State<IntentSurveyPage> {
                             width: 22,
                             height: 22,
                             child: CircularProgressIndicator(
-                              color: Colors.white,
+                              color: VennColors.textPrimary,
                               strokeWidth: 2,
                             ),
                           )
@@ -251,7 +251,7 @@ class _IntentSurveyPageState extends State<IntentSurveyPage> {
                                     '${_picked.length == 1 ? "category" : "categories"}',
                             style: TextStyle(
                               color: _picked.length >= _minPicks
-                                  ? Colors.white
+                                  ? VennColors.textPrimary
                                   : AppTheme.textMuted,
                               fontSize: 15,
                               fontWeight: FontWeight.w700,

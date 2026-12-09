@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../../../core/theme/venn_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../../core/services/auth_service.dart';
@@ -94,23 +95,23 @@ class _RegisterPageState extends State<RegisterPage> {
               ShaderMask(
                 shaderCallback: (bounds) => const LinearGradient(
                   colors: [
-                    Color(0xFF06D6A0),
-                    Color(0xFF4CC9F0),
+                    VennColors.green,
+                    VennColors.sky,
                   ],
                 ).createShader(bounds),
                 child: const Icon(
                   Icons.mark_email_read_rounded,
                   size: 56,
-                  color: Colors.white,
+                  color: VennColors.onAccent,
                 ),
               ),
               const SizedBox(height: 20),
               Text(
                 'Check your email',
-                style: GoogleFonts.cormorantGaramond(
+                style: GoogleFonts.bricolageGrotesque(
                   fontSize: 28,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: VennColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 10),
@@ -147,8 +148,8 @@ class _RegisterPageState extends State<RegisterPage> {
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       colors: [
-                        Color(0xFF06D6A0),
-                        Color(0xFF4CC9F0),
+                        VennColors.green,
+                        VennColors.sky,
                       ],
                     ),
                     borderRadius: BorderRadius.circular(14),
@@ -164,7 +165,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     child: Text(
                       'Resend email',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: VennColors.textPrimary,
                         fontWeight: FontWeight.w600,
                         fontSize: 15,
                       ),
@@ -188,7 +189,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     color: AppTheme.surface,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: const Color(0xFF1E3A50),
+                      color: VennColors.border,
                     ),
                   ),
                   child: const Center(
@@ -228,10 +229,10 @@ class _RegisterPageState extends State<RegisterPage> {
               const SizedBox(height: 16),
               Text(
                 'Join Venn',
-                style: GoogleFonts.cormorantGaramond(
+                style: GoogleFonts.bricolageGrotesque(
                   fontSize: 42,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: VennColors.textPrimary,
                   letterSpacing: -0.5,
                 ),
               ),
@@ -240,7 +241,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 'Create your account. It takes 30 seconds.',
                 style: TextStyle(
                   fontSize: 15,
-                  color: Color(0xFF7A7A9D),
+                  color: VennColors.textMuted,
                 ),
               ),
               const SizedBox(height: 40),
@@ -248,12 +249,12 @@ class _RegisterPageState extends State<RegisterPage> {
               TextField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
-                style: const TextStyle(color: Colors.white, fontSize: 15),
+                style: const TextStyle(color: VennColors.textPrimary, fontSize: 15),
                 decoration: const InputDecoration(
                   hintText: 'Email address',
                   prefixIcon: Icon(
                     Icons.mail_outline_rounded,
-                    color: Color(0xFF7A7A9D),
+                    color: VennColors.textMuted,
                     size: 20,
                   ),
                 ),
@@ -263,12 +264,12 @@ class _RegisterPageState extends State<RegisterPage> {
               TextField(
                 controller: _passwordController,
                 obscureText: _obscure,
-                style: const TextStyle(color: Colors.white, fontSize: 15),
+                style: const TextStyle(color: VennColors.textPrimary, fontSize: 15),
                 decoration: InputDecoration(
                   hintText: 'Create a password',
                   prefixIcon: const Icon(
                     Icons.lock_outline_rounded,
-                    color: Color(0xFF7A7A9D),
+                    color: VennColors.textMuted,
                     size: 20,
                   ),
                   suffixIcon: GestureDetector(
@@ -277,7 +278,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       _obscure
                           ? Icons.visibility_off_outlined
                           : Icons.visibility_outlined,
-                      color: const Color(0xFF7A7A9D),
+                      color: VennColors.textMuted,
                       size: 20,
                     ),
                   ),

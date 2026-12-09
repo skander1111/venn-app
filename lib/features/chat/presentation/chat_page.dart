@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../../../core/theme/venn_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/services/analytics_service.dart';
@@ -154,7 +155,7 @@ class _ChatPageState extends State<ChatPage> {
               color: AppTheme.background,
               border: Border(
                 bottom: BorderSide(
-                  color: const Color(0xFF2A2A45).withOpacity(0.6),
+                  color: VennColors.border.withOpacity(0.6),
                   width: 1,
                 ),
               ),
@@ -174,12 +175,12 @@ class _ChatPageState extends State<ChatPage> {
                           color: AppTheme.surface,
                           borderRadius: BorderRadius.circular(12),
                           border:
-                              Border.all(color: const Color(0xFF2A2A45)),
+                              Border.all(color: VennColors.border),
                         ),
                         child: const Icon(
                           Icons.arrow_back_ios_new_rounded,
                           size: 16,
-                          color: Colors.white,
+                          color: VennColors.textPrimary,
                         ),
                       ),
                     ),
@@ -198,7 +199,7 @@ class _ChatPageState extends State<ChatPage> {
                         height: 42,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFFE8426A), Color(0xFF9B1D6A)],
+                            colors: [VennColors.orange, VennColors.orangeDeep],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
@@ -210,7 +211,7 @@ class _ChatPageState extends State<ChatPage> {
                                 ? widget.otherUserName[0].toUpperCase()
                                 : '?',
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: VennColors.onAccent,
                               fontSize: 18,
                               fontWeight: FontWeight.w600,
                             ),
@@ -237,7 +238,7 @@ class _ChatPageState extends State<ChatPage> {
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
-                                color: Colors.white,
+                                color: VennColors.textPrimary,
                               ),
                             ),
                           Row(
@@ -247,7 +248,7 @@ class _ChatPageState extends State<ChatPage> {
                                 height: 6,
                                 decoration: const BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: Color(0xFF22C55E),
+                                  color: VennColors.leaf,
                                 ),
                               ),
                               const SizedBox(width: 5),
@@ -255,7 +256,7 @@ class _ChatPageState extends State<ChatPage> {
                                 'Nearby',
                                 style: TextStyle(
                                   fontSize: 11,
-                                  color: Color(0xFF22C55E),
+                                  color: VennColors.leaf,
                                 ),
                               ),
                             ],
@@ -294,7 +295,7 @@ class _ChatPageState extends State<ChatPage> {
                       },
                       icon: const Icon(
                         Icons.star_outline_rounded,
-                        color: Color(0xFFF4C430),
+                        color: VennColors.sun,
                         size: 22,
                       ),
                     ),
@@ -331,8 +332,8 @@ class _ChatPageState extends State<ChatPage> {
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
                               colors: [
-                                Color(0xFFE8426A),
-                                Color(0xFF9B1D6A),
+                                VennColors.orange,
+                                VennColors.orangeDeep,
                               ],
                             ),
                             borderRadius: BorderRadius.circular(20),
@@ -345,17 +346,17 @@ class _ChatPageState extends State<ChatPage> {
                           ),
                           child: const Icon(
                             Icons.favorite_rounded,
-                            color: Colors.white,
+                            color: VennColors.textPrimary,
                             size: 28,
                           ),
                         ),
                         const SizedBox(height: 16),
                         Text(
                           'Start the conversation',
-                          style: GoogleFonts.cormorantGaramond(
+                          style: GoogleFonts.bricolageGrotesque(
                             fontSize: 22,
                             fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                            color: VennColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -424,8 +425,8 @@ class _ChatPageState extends State<ChatPage> {
                                     decoration: BoxDecoration(
                                       gradient: const LinearGradient(
                                         colors: [
-                                          Color(0xFFE8426A),
-                                          Color(0xFF9B1D6A),
+                                          VennColors.orange,
+                                          VennColors.orangeDeep,
                                         ],
                                       ),
                                       borderRadius:
@@ -438,7 +439,7 @@ class _ChatPageState extends State<ChatPage> {
                                                 .toUpperCase()
                                             : '?',
                                         style: const TextStyle(
-                                          color: Colors.white,
+                                          color: VennColors.textPrimary,
                                           fontSize: 11,
                                           fontWeight: FontWeight.w600,
                                         ),
@@ -458,8 +459,8 @@ class _ChatPageState extends State<ChatPage> {
                                     gradient: isMine
                                         ? const LinearGradient(
                                             colors: [
-                                              Color(0xFFE8426A),
-                                              Color(0xFFB5195E),
+                                              VennColors.orange,
+                                              VennColors.orangeDeep,
                                             ],
                                             begin: Alignment.topLeft,
                                             end: Alignment.bottomRight,
@@ -481,7 +482,7 @@ class _ChatPageState extends State<ChatPage> {
                                         ? null
                                         : Border.all(
                                             color:
-                                                const Color(0xFF2A2A45),
+                                                VennColors.border,
                                             width: 1,
                                           ),
                                     boxShadow: isMine
@@ -504,7 +505,7 @@ class _ChatPageState extends State<ChatPage> {
                                         text,
                                         style: const TextStyle(
                                           fontSize: 15,
-                                          color: Colors.white,
+                                          color: VennColors.textPrimary,
                                           height: 1.4,
                                         ),
                                       ),
@@ -517,7 +518,7 @@ class _ChatPageState extends State<ChatPage> {
                                             style: TextStyle(
                                               fontSize: 10,
                                               color: isMine
-                                                  ? Colors.white
+                                                  ? VennColors.textPrimary
                                                       .withOpacity(0.6)
                                                   : AppTheme.textMuted,
                                             ),
@@ -530,8 +531,8 @@ class _ChatPageState extends State<ChatPage> {
                                               color: _isPremium &&
                                                       _readBy.contains(
                                                           widget.otherUserId)
-                                                  ? const Color(0xFF4CC9F0)
-                                                  : Colors.white
+                                                  ? VennColors.sky
+                                                  : VennColors.onAccent
                                                       .withOpacity(0.6),
                                             ),
                                           ],
@@ -558,7 +559,7 @@ class _ChatPageState extends State<ChatPage> {
               color: AppTheme.background,
               border: Border(
                 top: BorderSide(
-                  color: const Color(0xFF2A2A45).withOpacity(0.6),
+                  color: VennColors.border.withOpacity(0.6),
                   width: 1,
                 ),
               ),
@@ -583,7 +584,7 @@ class _ChatPageState extends State<ChatPage> {
                           border: Border.all(
                             color: _hasText
                                 ? AppTheme.rose.withOpacity(0.3)
-                                : const Color(0xFF2A2A45),
+                                : VennColors.border,
                           ),
                         ),
                         child: TextField(
@@ -592,7 +593,7 @@ class _ChatPageState extends State<ChatPage> {
                           textCapitalization:
                               TextCapitalization.sentences,
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: VennColors.textPrimary,
                             fontSize: 15,
                           ),
                           decoration: const InputDecoration(
@@ -623,8 +624,8 @@ class _ChatPageState extends State<ChatPage> {
                           gradient: _hasText
                               ? const LinearGradient(
                                   colors: [
-                                    Color(0xFFE8426A),
-                                    Color(0xFF9B1D6A),
+                                    VennColors.orange,
+                                    VennColors.orangeDeep,
                                   ],
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
@@ -632,7 +633,7 @@ class _ChatPageState extends State<ChatPage> {
                               : null,
                           color: _hasText
                               ? null
-                              : const Color(0xFF2A2A45),
+                              : VennColors.border,
                           borderRadius: BorderRadius.circular(14),
                           boxShadow: _hasText
                               ? [
@@ -648,7 +649,7 @@ class _ChatPageState extends State<ChatPage> {
                         child: Icon(
                           Icons.arrow_upward_rounded,
                           color: _hasText
-                              ? Colors.white
+                              ? VennColors.textPrimary
                               : AppTheme.textMuted,
                           size: 20,
                         ),

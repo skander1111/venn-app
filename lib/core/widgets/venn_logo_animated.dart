@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/venn_colors.dart';
 class VennLogoAnimated extends StatefulWidget {
   final double height;
   final bool showText;
@@ -130,7 +131,7 @@ class _VennLogoAnimatedState extends State<VennLogoAnimated>
                             gradient: LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: [Color(0xFF003D1A), Color(0xFF00A152)],
+                              colors: [VennColors.greenDark, VennColors.greenDeep],
                             ),
                           ),
                         ),
@@ -146,7 +147,7 @@ class _VennLogoAnimatedState extends State<VennLogoAnimated>
                             gradient: LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: [Color(0xFF00E676), Color(0xFF69FF47)],
+                              colors: [VennColors.green, VennColors.green],
                             ),
                           ),
                         ),
@@ -170,7 +171,7 @@ class _VennLogoAnimatedState extends State<VennLogoAnimated>
                     child: Text(
                       'Venn',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: VennColors.textPrimary,
                         fontSize: widget.height * 0.62,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.8,

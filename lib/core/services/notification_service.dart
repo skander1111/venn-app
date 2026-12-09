@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../theme/venn_colors.dart';
 // Must be top-level function
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -137,7 +138,7 @@ class NotificationService {
       _channelName,
       importance: Importance.high,
       priority: Priority.high,
-      color: const Color(0xFFE8426A),
+      color: VennColors.orange,
       enableVibration: true,
       styleInformation: BigTextStyleInformation(
         notification.body ?? '',
@@ -175,7 +176,7 @@ class NotificationService {
       _eventsChannelName,
       importance: Importance.high,
       priority: Priority.high,
-      color: const Color(0xFF00C57C),
+      color: VennColors.green,
       enableVibration: true,
       styleInformation: BigTextStyleInformation(body),
     );
@@ -202,7 +203,7 @@ class NotificationService {
       _eventsChannelName,
       importance: Importance.high,
       priority: Priority.high,
-      color: const Color(0xFF00C57C),
+      color: VennColors.green,
       enableVibration: true,
       styleInformation: BigTextStyleInformation(notification.body ?? ''),
     );

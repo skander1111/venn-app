@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/venn_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/services/discovery_service.dart';
@@ -79,14 +80,14 @@ class _DiscoveryModePageState extends State<DiscoveryModePage> {
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.arrow_back_ios_rounded,
-                        color: Colors.white, size: 20),
+                        color: VennColors.textPrimary, size: 20),
                   ),
                   Text(
                     'Discovery Mode',
-                    style: GoogleFonts.cormorantGaramond(
+                    style: GoogleFonts.bricolageGrotesque(
                       fontSize: 28,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: VennColors.textPrimary,
                     ),
                   ),
                 ],
@@ -180,7 +181,7 @@ class _DiscoveryModePageState extends State<DiscoveryModePage> {
                           color: AppTheme.surface,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                              color: const Color(0xFF2A2A45)),
+                              color: VennColors.border),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,7 +194,7 @@ class _DiscoveryModePageState extends State<DiscoveryModePage> {
                                 Text(
                                   'Privacy',
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: VennColors.textPrimary,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -266,7 +267,7 @@ class _ModeCard extends StatelessWidget {
           border: Border.all(
             color: isSelected
                 ? AppTheme.rose.withOpacity(0.5)
-                : const Color(0xFF2A2A45),
+                : VennColors.border,
             width: isSelected ? 1.5 : 1,
           ),
           boxShadow: isSelected
@@ -287,7 +288,7 @@ class _ModeCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: isSelected
                         ? AppTheme.rose.withOpacity(0.15)
-                        : const Color(0xFF1A1A2E),
+                        : VennColors.surface,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Center(
@@ -307,7 +308,7 @@ class _ModeCard extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: VennColors.textPrimary,
                         ),
                       ),
                       if (isRecommended) ...[
@@ -318,8 +319,8 @@ class _ModeCard extends StatelessWidget {
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
                               colors: [
-                                Color(0xFFE8426A),
-                                Color(0xFF9B1D6A),
+                                VennColors.orange,
+                                VennColors.orangeDeep,
                               ],
                             ),
                             borderRadius: BorderRadius.circular(6),
@@ -327,7 +328,7 @@ class _ModeCard extends StatelessWidget {
                           child: const Text(
                             'Best',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: VennColors.onAccent,
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
                             ),
@@ -348,20 +349,20 @@ class _ModeCard extends StatelessWidget {
                     gradient: isSelected
                         ? const LinearGradient(
                             colors: [
-                              Color(0xFFE8426A),
-                              Color(0xFF9B1D6A),
+                              VennColors.orange,
+                              VennColors.orangeDeep,
                             ],
                           )
                         : null,
                     border: isSelected
                         ? null
                         : Border.all(
-                            color: const Color(0xFF2A2A45),
+                            color: VennColors.border,
                             width: 2),
                   ),
                   child: isSelected
                       ? const Icon(Icons.check_rounded,
-                          color: Colors.white, size: 14)
+                          color: VennColors.textPrimary, size: 14)
                       : null,
                 ),
               ],
@@ -388,7 +389,7 @@ class _ModeCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12,
                         color: isSelected
-                            ? Colors.white.withOpacity(0.8)
+                            ? VennColors.ink.withOpacity(0.8)
                             : AppTheme.textMuted,
                         height: 1.4,
                       ),
@@ -405,14 +406,14 @@ class _ModeCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Icon(Icons.warning_amber_rounded,
-                      size: 13, color: Color(0xFFD4A853)),
+                      size: 13, color: VennColors.sun),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       warning!,
                       style: const TextStyle(
                         fontSize: 11,
-                        color: Color(0xFFD4A853),
+                        color: VennColors.sun,
                         height: 1.4,
                       ),
                     ),

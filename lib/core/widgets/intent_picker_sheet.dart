@@ -71,10 +71,10 @@ class _IntentPickerSheetState extends State<IntentPickerSheet> {
 
           Text(
             'What are you open to?',
-            style: GoogleFonts.cormorantGaramond(
+            style: GoogleFonts.bricolageGrotesque(
               fontSize: 28,
               fontWeight: FontWeight.w600,
-              color: Colors.white,
+              color: VennColors.textPrimary,
             ),
           ),
 
@@ -131,7 +131,7 @@ class _IntentPickerSheetState extends State<IntentPickerSheet> {
                           Text(
                             intent.label,
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: VennColors.textPrimary,
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
                             ),
@@ -161,7 +161,7 @@ class _IntentPickerSheetState extends State<IntentPickerSheet> {
                       child: isSelected
                           ? const Icon(
                               Icons.check_rounded,
-                              color: Colors.white,
+                              color: VennColors.textPrimary,
                               size: 14,
                             )
                           : null,
@@ -199,7 +199,7 @@ class _IntentPickerSheetState extends State<IntentPickerSheet> {
                 child: Text(
                   'Save',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: VennColors.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),
