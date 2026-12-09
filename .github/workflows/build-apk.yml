@@ -49,10 +49,15 @@ jobs:
 
       - run: flutter pub get
 
-      - name: Build APK
-        run: flutter build apk --release
+      # One APK per CPU type keeps the download small. venn.apk is for
+      # modern (64-bit) phones, venn-arm32.apk for old 32-bit ones.
+      - name: Build APKs
+        run: flutter build apk --release --split-per-abi
 
-      - run: cp build/app/outputs/flutter-apk/app-release.apk venn.apk
+      - run: |
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk venn.apk
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk venn-arm32.apk
+          ls -lh venn*.apk
 
       - name: Publish as a release
         uses: softprops/action-gh-release@v2
@@ -62,5 +67,7 @@ jobs:
           body: |
             Test build from commit ${{ github.sha }}.
             Install on Android: open the link on your phone, download venn.apk, allow "install unknown apps" if asked.
-          files: venn.apk
+          files: |
+            venn.apk
+            venn-arm32.apk
           make_latest: true
