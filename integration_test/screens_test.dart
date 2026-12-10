@@ -66,6 +66,11 @@ void main() {
     await settle(tester);
   }
 
+  Future<void> goBack(WidgetTester tester) async {
+    await navigatorKey.currentState?.maybePop();
+    await settle(tester);
+  }
+
   Future<void> closeTopSheet(WidgetTester tester) async {
     await tester.tapAt(const Offset(20, 60));
     await settle(tester);
@@ -148,9 +153,13 @@ void main() {
       await settle(tester, 1200);
       await snap(tester, 'icebreakers');
       await closeTopSheet(tester);
-      await tester.tap(find.byIcon(Icons.arrow_back_rounded).first, warnIfMissed: false);
-      await settle(tester);
+      await goBack(tester);
     });
+
+    // Make sure we're back on the tab bar before switching tabs.
+    while (await navigatorKey.currentState?.maybePop() ?? false) {
+      await settle(tester, 500);
+    }
 
     await step(tester, 'map', () async {
       await tapText(tester, 'Map', last: true);
@@ -166,10 +175,13 @@ void main() {
         await tapText(tester, 'Lena', last: true);
         await settle(tester, 2500);
         await snap(tester, 'direct-message');
-        await tester.pageBack();
-        await settle(tester);
+        await goBack(tester);
       }
     });
+
+    while (await navigatorKey.currentState?.maybePop() ?? false) {
+      await settle(tester, 500);
+    }
 
     await step(tester, 'profile', () async {
       await tapText(tester, 'Profile', last: true);
@@ -187,8 +199,10 @@ void main() {
     final report = failures.isEmpty ? 'All steps passed.' : failures.join('\n');
     // ignore: avoid_print
     print('SCREENSHOT RUN REPORT:\n$report');
+    // Add to (never replace) reportData: it also carries the screenshots.
     if (Platform.isAndroid) {
-      binding.reportData = {'failures': failures};
+      binding.reportData ??= <String, dynamic>{};
+      binding.reportData!['failures'] = failures;
     }
   });
 }

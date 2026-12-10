@@ -327,10 +327,21 @@ out center 200;
 
     for (final url in _overpassUrls) {
       try {
+        // Overpass servers reject anonymous clients: identify the app.
         final response = await http
-            .post(Uri.parse(url), body: {'data': query})
+            .post(
+              Uri.parse(url),
+              headers: const {
+                'User-Agent': 'Venn/2.0 (com.venn.app; Flutter)',
+                'Accept': 'application/json',
+              },
+              body: {'data': query},
+            )
             .timeout(const Duration(seconds: 25));
-        if (response.statusCode != 200) continue;
+        if (response.statusCode != 200) {
+          debugPrint('[Places] Overpass $url returned ${response.statusCode}');
+          continue;
+        }
 
         final body = jsonDecode(response.body) as Map<String, dynamic>;
         final elements = (body['elements'] as List?) ?? [];
