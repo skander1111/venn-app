@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+import '../config/screenshot_mode.dart';
 import 'ble_proximity_service.dart';
 import 'background_location_service.dart';
 
@@ -26,25 +28,20 @@ class DiscoveryService {
   }
 
   Future<void> _applyMode(DiscoveryMode mode) async {
-    // Always stop all nearby activity before switching modes
-    await _bleService.stopAll();
-
-    switch (mode) {
-      case DiscoveryMode.gps:
-        await BackgroundLocationService.init();
-        break;
-
-      case DiscoveryMode.ble:
-        await BackgroundLocationService.stop();
-        await _bleService.startAdvertising();
-        await _bleService.startScan(onUpdate: (_) {});
-        break;
-
-      case DiscoveryMode.both:
-        await BackgroundLocationService.init();
-        await _bleService.startAdvertising();
-        await _bleService.startScan(onUpdate: (_) {});
-        break;
+    if (kScreenshotMode) return;
+    // Venn v2 finds people and plans by location only. Bluetooth proximity
+    // powered the old "Nearby Chemistry" dating feature, which is gone, so
+    // we never start it (no Bluetooth permission prompts, less battery).
+    // Saved 'ble'/'both' modes from older versions are treated as GPS.
+    try {
+      await _bleService.stopAll();
+    } catch (e) {
+      debugPrint('[Discovery] stopping BLE failed (ignored): $e');
+    }
+    try {
+      await BackgroundLocationService.init();
+    } catch (e) {
+      debugPrint('[Discovery] background location failed (ignored): $e');
     }
   }
 

@@ -47,6 +47,8 @@ void main() {
   Future<void> step(WidgetTester tester, String name, Future<void> Function() body) async {
     try {
       await body();
+      final appError = tester.takeException();
+      if (appError != null) failures.add('$name (app error): $appError');
     } catch (e) {
       failures.add('$name: $e');
       // ignore: avoid_print

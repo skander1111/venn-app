@@ -135,7 +135,7 @@ class _BgPainter extends CustomPainter {
         size.height * 0.38 + math.sin(a * 0.27 + 0.6) * 65,
       ),
       size.width * 0.48,
-      VennColors.teal,
+      VennColors.sun,
       0.08,
     );
 
@@ -317,8 +317,10 @@ class _BgPainter extends CustomPainter {
     final radius = size.longestSide * 0.75;
     final paint = Paint()
       ..shader = RadialGradient(
+        // Fade from *transparent cream* (not transparent black, which
+        // turns grey on a light background).
         colors: [
-          Colors.transparent,
+          VennColors.background.withOpacity(0),
           VennColors.background.withOpacity(0.60),
         ],
         stops: const [0.45, 1.0],

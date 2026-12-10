@@ -183,8 +183,10 @@ class _VennButtonState extends State<VennButton>
         return VennColors.danger;
       case VennButtonStyle.ghost:
         return VennColors.textMuted;
+      case VennButtonStyle.gold:
+        return VennColors.ink;
       default:
-        return VennColors.textPrimary;
+        return VennColors.onAccent;
     }
   }
 

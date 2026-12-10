@@ -20,7 +20,6 @@ import '../../../core/widgets/reputation_badge.dart';
 import '../../../core/widgets/reputation_context_card.dart';
 import '../../../core/widgets/reputation_tags_row.dart';
 import '../../settings/presentation/delete_account_page.dart';
-import '../../settings/presentation/discovery_mode_page.dart';
 import '../../settings/presentation/language_page.dart';
 import '../../settings/presentation/legal_page.dart';
 import 'edit_profile_page.dart';
@@ -108,7 +107,6 @@ class _ProfilePageState extends State<ProfilePage> {
           final photoUrls = rawPhotoUrls.where((u) => u.isNotEmpty).take(3).toList();
           if (photoUrls.isEmpty && photoUrl.isNotEmpty) photoUrls.add(photoUrl);
           final isVisible = data['isVisible'] as bool? ?? true;
-          final discoveryMode = (data['discoveryMode'] ?? 'both').toString();
           final s = S.of(context);
 
           return Stack(
@@ -588,26 +586,6 @@ class _ProfilePageState extends State<ProfilePage> {
                           HapticFeedback.lightImpact();
                           _profileService.updateVisibility(!isVisible);
                         },
-                      ),
-
-                      const SizedBox(height: 8),
-
-                      // Discovery mode
-                      _SettingsTile(
-                        icon: Icons.radar_rounded,
-                        iconColor: AppTheme.rose,
-                        title: s.discoveryMode,
-                        subtitle: s.discoveryModeLabel(discoveryMode),
-                        trailing: const Icon(
-                          Icons.chevron_right_rounded,
-                          color: AppTheme.textMuted,
-                          size: 20,
-                        ),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const DiscoveryModePage(),
-                          ),
-                        ),
                       ),
 
                       const SizedBox(height: 32),

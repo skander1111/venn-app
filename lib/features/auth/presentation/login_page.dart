@@ -242,7 +242,7 @@ class _LoginPageState extends State<LoginPage>
                     child: Text(
                       'Send reset link',
                       style: TextStyle(
-                        color: VennColors.textPrimary,
+                        color: VennColors.onAccent,
                         fontWeight: FontWeight.w600,
                         fontSize: 15,
                       ),
