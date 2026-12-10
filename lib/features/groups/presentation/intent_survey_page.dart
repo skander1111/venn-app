@@ -129,8 +129,8 @@ class _IntentSurveyPageState extends State<IntentSurveyPage> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Pick a few — we will ping you when matching '
-                    'intentions appear $cityLabel.',
+                    "Pick a few. We'll let you know when someone starts "
+                    'a plan like that in $cityLabel.',
                     style: const TextStyle(
                       color: AppTheme.textMuted,
                       fontSize: 13,
@@ -189,7 +189,7 @@ class _IntentSurveyPageState extends State<IntentSurveyPage> {
                               style: TextStyle(
                                 color: selected
                                     ? VennColors.green
-                                    : VennColors.onAccent,
+                                    : VennColors.ink,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
                               ),

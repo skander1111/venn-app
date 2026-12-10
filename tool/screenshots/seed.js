@@ -55,7 +55,7 @@ async function main() {
   }
 
   const plans = [
-    { id: 'football', creator: 'felix', members: ['felix', 'me', 'jonas', 'lena'], title: 'Sunday football in Westfalenpark', cat: 'sports', emoji: '⚽', label: 'Sports', place: 'Westfalenpark, main lawn', start: at(20), max: 10, note: 'All levels. Bring water, we have a ball.' },
+    { id: 'football', creator: 'felix', members: ['felix', 'me', 'jonas', 'lena'], title: 'Football in Westfalenpark', cat: 'sports', emoji: '⚽', label: 'Sports', place: 'Westfalenpark, main lawn', start: at(20), max: 10, note: 'All levels. Bring water, we have a ball.' },
     { id: 'coffee', creator: 'mia', members: ['mia', 'lena'], title: 'Coffee & study session', cat: 'study', emoji: '📚', label: 'Study', place: 'Café Extrablatt, Hansaplatz', start: at(1.5), max: 4, note: 'Bringing my laptop, quiet table by the window.' },
     { id: 'run', creator: 'jonas', members: ['jonas'], title: 'Easy 5k around Phoenix-See', cat: 'sports', emoji: '🏃', label: 'Sports', place: 'Phoenix-See, Kulturinsel', start: at(3), max: 6, note: 'Chill pace, ~6 min/km.' },
     { id: 'games', creator: 'lena', members: ['lena', 'me', 'mia'], title: 'Board games night', cat: 'social', emoji: '🎲', label: 'Social', place: 'Spielbar Dortmund', start: at(48), max: 6, note: 'Catan + Codenames. Newbies welcome!' },

@@ -701,16 +701,18 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                   label: openPlans == 1 ? 'plan' : 'plans',
                   highlight: openPlans > 0,
                 ),
-                _StatPill(
-                  icon: '👥',
-                  value: '${_nearbyUsers.length}',
-                  label: 'nearby',
-                ),
-                _StatPill(
-                  icon: '📍',
-                  value: '${filtered.length}',
-                  label: 'places',
-                ),
+                if (_nearbyUsers.isNotEmpty)
+                  _StatPill(
+                    icon: '👥',
+                    value: '${_nearbyUsers.length}',
+                    label: 'nearby',
+                  ),
+                if (filtered.isNotEmpty)
+                  _StatPill(
+                    icon: '📍',
+                    value: '${filtered.length}',
+                    label: 'places',
+                  ),
               ],
             ),
           ),

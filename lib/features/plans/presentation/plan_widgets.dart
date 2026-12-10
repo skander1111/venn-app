@@ -581,7 +581,7 @@ class PlanSheet extends StatelessWidget {
                     ? 'Open plan chat'
                     : full
                         ? 'This plan is full'
-                        : "I'm in — count me in",
+                        : "I'm in",
                 style: VennType.body(
                   size: 16,
                   weight: FontWeight.w700,

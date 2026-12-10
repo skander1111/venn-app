@@ -528,7 +528,6 @@ class _ProfilePageState extends State<ProfilePage> {
                           subtitle: s.hideReputationSub,
                           trailing: Switch(
                             value: data['hideReputation'] as bool? ?? false,
-                            activeColor: VennColors.green,
                             onChanged: (val) {
                               HapticFeedback.lightImpact();
                               FirebaseFirestore.instance
@@ -576,7 +575,6 @@ class _ProfilePageState extends State<ProfilePage> {
                         subtitle: isVisible ? s.visibleSub : s.invisibleSub,
                         trailing: Switch(
                           value: isVisible,
-                          activeColor: AppTheme.rose,
                           onChanged: (val) {
                             HapticFeedback.lightImpact();
                             _profileService.updateVisibility(val);

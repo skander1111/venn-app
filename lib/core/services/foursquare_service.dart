@@ -78,8 +78,9 @@ class FoursquareService {
   // Overpass mirrors used as a fallback if Foursquare fails.
   static const _overpassUrls = [
     'https://overpass-api.de/api/interpreter',
-    'https://overpass.private.coffee/api/interpreter',
     'https://overpass.kumi.systems/api/interpreter',
+    'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+    'https://overpass.private.coffee/api/interpreter',
   ];
 
   final _firestore = FirebaseFirestore.instance;
@@ -309,9 +310,10 @@ class FoursquareService {
 
   Future<List<FoursquarePlace>> _fetchFromOverpass(
       double lat, double lng, double radiusM) async {
-    final r = radiusM.toInt();
+    // Keep the free OpenStreetMap servers happy: smaller radius, fewer results.
+    final r = radiusM.clamp(300, 1200).toInt();
     final query = '''
-[out:json][timeout:25];
+[out:json][timeout:20];
 (
   node["amenity"~"restaurant|fast_food|cafe|bar|pub|nightclub|biergarten|food_court|ice_cream|gym|fitness_centre|library|cinema|theatre|university|college|school|marketplace|community_centre|arts_centre"](around:$r,$lat,$lng);
   node["leisure"~"fitness_centre|sports_centre|gym|park|garden|stadium|pitch|swimming_pool|playground|dance"](around:$r,$lat,$lng);
@@ -322,7 +324,7 @@ class FoursquareService {
   way["shop"~"mall|supermarket|department_store"](around:$r,$lat,$lng);
   way["tourism"~"museum|gallery|attraction"](around:$r,$lat,$lng);
 );
-out center 200;
+out center 120;
 ''';
 
     for (final url in _overpassUrls) {

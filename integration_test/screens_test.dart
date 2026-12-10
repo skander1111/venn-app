@@ -62,7 +62,10 @@ void main() {
   Future<void> tapText(WidgetTester tester, String text, {bool last = false}) async {
     final f = find.text(text);
     expect(f, findsWidgets, reason: 'no "$text" on screen');
-    await tester.tap(last ? f.last : f.first, warnIfMissed: false);
+    final target = last ? f.last : f.first;
+    await tester.ensureVisible(target);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(target, warnIfMissed: false);
     await settle(tester);
   }
 

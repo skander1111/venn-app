@@ -286,7 +286,7 @@ class _EmptyInboxState extends State<_EmptyInbox> {
                               style: TextStyle(
                                 color: subbed
                                     ? AppTheme.green
-                                    : VennColors.onAccent,
+                                    : VennColors.ink,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
                               ),
