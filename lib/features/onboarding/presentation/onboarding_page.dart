@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/venn_colors.dart';
-import '../../auth/presentation/login_page.dart';
+import '../../auth/presentation/auth_gate.dart';
 
 /// First-launch intro: what Venn is (and what it refuses to be).
 class OnboardingPage extends StatefulWidget {
@@ -81,7 +81,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
     await OnboardingPage.markDone();
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const LoginPage()),
+      // AuthGate shows the login screen and, once signed in, routes to the
+      // app (a bare LoginPage here left people stuck after signing in).
+      MaterialPageRoute(builder: (_) => const AuthGate()),
     );
   }
 

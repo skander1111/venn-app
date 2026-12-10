@@ -1,0 +1,8 @@
+{
+  "name": "venn-screenshot-seed",
+  "private": true,
+  "description": "Seeds the local Firebase emulators with demo data for the screenshot run",
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  }
+}

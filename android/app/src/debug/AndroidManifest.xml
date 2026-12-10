@@ -27,7 +27,10 @@
     <!-- Nearby -->
     <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" />
 
+    <!-- Debug only: lets the screenshot test talk to the local Firebase
+         emulators over plain HTTP. Release builds don't include this. -->
     <application
+        android:usesCleartextTraffic="true"
         android:label="Venn"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

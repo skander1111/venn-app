@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:geocoding/geocoding.dart' as geo;
 import 'package:geoflutterfire_plus/geoflutterfire_plus.dart';
 import 'package:geolocator/geolocator.dart';
+import '../config/screenshot_mode.dart';
 
 class LocationService {
   final _firestore = FirebaseFirestore.instance;
@@ -12,6 +13,7 @@ class LocationService {
   // ── Permissions ────────────────────────────────────────────────────────────
 
   Future<bool> requestPermission() async {
+    if (kScreenshotMode) return true;
     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) return false;
 
@@ -28,6 +30,21 @@ class LocationService {
   // ── Get current position ───────────────────────────────────────────────────
 
   Future<Position?> getCurrentPosition() async {
+    if (kScreenshotMode) {
+      // Dortmund city centre, for the automated screenshot run.
+      return Position(
+        latitude: 51.5136,
+        longitude: 7.4653,
+        timestamp: DateTime.now(),
+        accuracy: 10,
+        altitude: 0,
+        altitudeAccuracy: 0,
+        heading: 0,
+        headingAccuracy: 0,
+        speed: 0,
+        speedAccuracy: 0,
+      );
+    }
     final hasPermission = await requestPermission();
     if (!hasPermission) return null;
 
