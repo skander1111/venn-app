@@ -63,9 +63,15 @@ void main() {
     final f = find.text(text);
     expect(f, findsWidgets, reason: 'no "$text" on screen');
     final target = last ? f.last : f.first;
-    await tester.ensureVisible(target);
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(target, warnIfMissed: false);
+    try {
+      await tester.ensureVisible(target);
+      await tester.pump(const Duration(milliseconds: 300));
+    } catch (_) {
+      // Not inside a scrollable: nothing to scroll.
+    }
+    if (target.evaluate().isNotEmpty) {
+      await tester.tap(target, warnIfMissed: false);
+    }
     await settle(tester);
   }
 
@@ -111,6 +117,10 @@ void main() {
     });
 
     await step(tester, 'survey', () async {
+      // The interests survey pops up shortly after the home screen loads.
+      for (var i = 0; i < 16 && find.text('Skip').evaluate().isEmpty; i++) {
+        await settle(tester, 500);
+      }
       if (find.text('Skip').evaluate().isNotEmpty) {
         await snap(tester, 'interest-survey');
         await tapText(tester, 'Skip');
