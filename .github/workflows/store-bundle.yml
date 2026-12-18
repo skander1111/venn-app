@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   aab:
@@ -52,8 +52,15 @@ jobs:
           ls -lh build/app/outputs/bundle/release/
           grep -E 'targetSdk|minSdk|compileSdk' -r build/app/intermediates/merged_manifest/release/ 2>/dev/null | head -5 || true
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: venn-aab
-          path: build/app/outputs/bundle/release/app-release.aab
-          retention-days: 7
+      # Hand the bundle over on a throwaway branch so it can be re-signed
+      # with the Play upload key (which never leaves the developer's side).
+      - name: Publish bundle to the play-bundle branch
+        run: |
+          mkdir /tmp/out && cp build/app/outputs/bundle/release/app-release.aab /tmp/out/venn-unsigned.aab
+          cd /tmp/out
+          git init -q -b play-bundle
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          echo "Built from ${GITHUB_SHA}" > README.txt
+          git add . && git commit -qm "Play bundle from ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" play-bundle
