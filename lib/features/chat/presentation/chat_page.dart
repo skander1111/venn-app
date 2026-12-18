@@ -8,7 +8,6 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../../core/services/chat_service.dart';
 import '../../../core/services/rating_service.dart';
-import '../../../core/services/subscription_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/rate_user_sheet.dart';
 import '../../profile/presentation/public_profile_page.dart';
@@ -30,12 +29,10 @@ class ChatPage extends StatefulWidget {
 
 class _ChatPageState extends State<ChatPage> {
   final _chatService = ChatService();
-  final _subscriptionService = SubscriptionService();
   final _messageController = TextEditingController();
   final _scrollController = ScrollController();
   bool _sending = false;
   bool _hasText = false;
-  bool _isPremium = false;
   List<String> _readBy = [];
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _chatDocSub;
 
@@ -46,13 +43,10 @@ class _ChatPageState extends State<ChatPage> {
     _messageController.addListener(() {
       setState(() => _hasText = _messageController.text.trim().isNotEmpty);
     });
-    _initPremiumAndReadBy();
+    _initReadBy();
   }
 
-  void _initPremiumAndReadBy() {
-    _subscriptionService.isPremium().then((p) {
-      if (mounted) setState(() => _isPremium = p);
-    });
+  void _initReadBy() {
     _chatDocSub = FirebaseFirestore.instance
         .collection('chats')
         .doc(widget.chatId)
@@ -527,9 +521,8 @@ class _ChatPageState extends State<ChatPage> {
                                             Icon(
                                               Icons.done_all_rounded,
                                               size: 12,
-                                              color: _isPremium &&
-                                                      _readBy.contains(
-                                                          widget.otherUserId)
+                                              color: _readBy.contains(
+                                                      widget.otherUserId)
                                                   ? VennColors.sky
                                                   : VennColors.onAccent
                                                       .withOpacity(0.6),
