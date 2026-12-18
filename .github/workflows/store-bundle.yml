@@ -1,0 +1,59 @@
+name: Build Play Store bundle
+
+# Builds the release app bundle (.aab) for Google Play. It is signed with
+# the CI debug key; the Play upload key stays on the developer's machine,
+# so the bundle is re-signed with it before upload.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.41.4
+          cache: true
+
+      - name: API keys
+        env:
+          FOURSQUARE_API_KEY: ${{ secrets.FOURSQUARE_API_KEY }}
+          OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+        run: |
+          f=lib/core/config/api_keys.dart
+          cp lib/core/config/api_keys.dart.example "$f"
+          if [ -n "$FOURSQUARE_API_KEY" ]; then
+            python3 -c "import sys,os;p=sys.argv[1];s=open(p).read().replace('YOUR_FOURSQUARE_API_KEY',os.environ['FOURSQUARE_API_KEY']);open(p,'w').write(s)" "$f"
+          fi
+          if [ -n "$OPENWEATHER_API_KEY" ]; then
+            python3 -c "import sys,os;p=sys.argv[1];s=open(p).read().replace('YOUR_OPENWEATHERMAP_API_KEY',os.environ['OPENWEATHER_API_KEY']);open(p,'w').write(s)" "$f"
+          fi
+
+      - run: flutter pub get
+
+      - name: Build app bundle
+        run: flutter build appbundle --release
+
+      - name: Show bundle info
+        run: |
+          ls -lh build/app/outputs/bundle/release/
+          grep -E 'targetSdk|minSdk|compileSdk' -r build/app/intermediates/merged_manifest/release/ 2>/dev/null | head -5 || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: venn-aab
+          path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 7
